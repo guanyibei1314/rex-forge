@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rex 5 kN — 交互式 3D CAD 与多物理场仿真报告</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    body { margin: 0; padding: 0; }
+    canvas { touch-action: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+    <!-- Header -->
+    <header class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">Rex 5 kN 液体火箭发动机 — 3D CAD &amp; 仿真报告</h1>
+          <span class="px-2 py-0.5 rounded-full text-xs font-mono font-semibold bg-[var(--success)]/15 text-[var(--success)] border border-[var(--success)]/40">
+            READY_FOR_HOTFIRE · 32/32 PASS
+          </span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1 font-mono">
+          Iteration #3 · cad_hash: a0b966a31ae582fb · Ethanol / N₂O · Pc=2.90 MPa · O/F=3.52 · 12s Heat-Sink · 3-Axis CNC
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs font-mono">
+        <div class="px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <span class="text-[var(--muted-foreground)]">CFD 推力</span>
+          <strong class="ml-1.5 text-[var(--primary)]">5026.6 N</strong>
+        </div>
+        <div class="px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <span class="text-[var(--muted-foreground)]">马赫环</span>
+          <strong class="ml-1.5">2 cells</strong>
+        </div>
+        <div class="px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <span class="text-[var(--muted-foreground)]">干重</span>
+          <strong class="ml-1.5">17.09 kg</strong>
+        </div>
+        <div class="px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <span class="text-[var(--muted-foreground)]">BOM</span>
+          <strong class="ml-1.5 text-[var(--success)]">$2,483.88</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="flex gap-2 overflow-x-auto whitespace-nowrap pb-1 border-b border-[var(--border)] text-xs font-semibold">
+      <button data-tab="cad" class="tab-btn px-3.5 py-2 rounded-lg border transition">3D CAD 装配体（旋转 / 爆炸 / 剖切）</button>
+      <button data-tab="cfd" class="tab-btn px-3.5 py-2 rounded-lg border transition">OpenFOAM CFD 仿真报告</button>
+      <button data-tab="fea" class="tab-btn px-3.5 py-2 rounded-lg border transition">CalculiX 结构 &amp; 12s 传热 FEA</button>
+      <button data-tab="vv" class="tab-btn px-3.5 py-2 rounded-lg border transition">32 项 V&amp;V 契约 &amp; DFM / BOM</button>
+    </nav>
+
+    <!-- TAB 1: Interactive 3D CAD -->
+    <section id="panel-cad" class="tab-panel space-y-4">
+      <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+        <!-- Toolbar -->
+        <div class="p-3 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="flex items-center gap-2 text-[var(--muted-foreground)]">
+              爆炸视图
+              <input id="explodeSlider" type="range" min="0" max="100" value="35" class="w-28 accent-[var(--primary)]" />
+              <span id="explodeVal" class="font-mono text-[var(--foreground)] w-9">35%</span>
+            </label>
+            <button id="playExplodeBtn" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">
+              ▶ 自动爆炸
+            </button>
+            <button id="cutawayBtn" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">
+              ✂ 1/2 剖切：关
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button data-view="iso" class="view-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)]">等轴测</button>
+            <button data-view="side" class="view-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)]">侧视剖面</button>
+            <button data-view="inj" class="view-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)]">喷注端</button>
+            <button id="zoomInBtn" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)]">＋</button>
+            <button id="zoomOutBtn" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)]">－</button>
+          </div>
+        </div>
+
+        <!-- Interactive 3D Canvas -->
+        <div class="relative w-full h-[430px] sm:h-[480px]">
+          <canvas id="cadCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+          <div class="pointer-events-none absolute bottom-3 left-3 text-xs font-mono px-2.5 py-1 rounded bg-[var(--card)]/85 border border-[var(--border)] text-[var(--muted-foreground)]">
+            鼠标左键拖动 360° 旋转 · 滚轮缩放 · 真实 Iter #3 轮廓 (Dc=116, Dt=39.4, De=90.7 mm)
+          </div>
+        </div>
+
+        <!-- Per-part visibility toggles -->
+        <div id="partToggles" class="p-3 border-t border-[var(--border)] flex flex-wrap gap-2 text-xs"></div>
+      </div>
+
+      <!-- Envelope & Geometry Specs -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-3.5 space-y-1 font-mono">
+          <div class="font-sans font-semibold text-sm mb-1.5">燃烧室与喷管型面（C11000 紫铜内衬）</div>
+          <div>内径 Dc = <strong>116.0 mm</strong> · 圆柱长 Lc = <strong>90.0 mm</strong></div>
+          <div>喉径 Dt = <strong>39.4 mm</strong> · 喉部圆角 = <strong>R58.0 mm</strong></div>
+          <div>扩张比 ε = <strong>5.30</strong> · 出口内径 De = <strong>90.71 mm</strong></div>
+          <div>喉部径向铜热沉厚 = <strong>42.40 mm</strong>（防 12s 烧穿核心）</div>
+        </div>
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-3.5 space-y-1 font-mono">
+          <div class="font-sans font-semibold text-sm mb-1.5">外壳、推力法兰与紧固件（6061-T6）</div>
+          <div>外壳壁厚 = <strong>15.5 mm</strong>（热容屏蔽 + MEOP FoS 14.2）</div>
+          <div>法兰外径 = <strong>212.0 mm</strong> · 厚 = <strong>14.5 mm</strong></div>
+          <div>螺栓节圆 BCD = <strong>196.0 mm</strong> · <strong>10 × M6 Gr 12.9</strong></div>
+          <div>蓝色推力耳跨距 = <strong>256.0 mm</strong> · 总长 = <strong>299.39 mm</strong></div>
+        </div>
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-3.5 space-y-1 font-mono">
+          <div class="font-sans font-semibold text-sm mb-1.5">7 单元同轴喷注器 &amp; 端盖（C36000 黄铜）</div>
+          <div>布局 = <strong>1 中心 + 6 外圈</strong>（分布圆半径 <strong>24.0 mm</strong>）</div>
+          <div>氧化剂孔 ID = <strong>4.10 mm</strong> · 管长 = <strong>28.0 mm</strong> (L/D=6.8)</div>
+          <div>燃料环缝 = <strong>0.55 mm</strong> · 盘厚 = <strong>22.0 mm</strong></div>
+          <div>氧化剂入口 = <strong>Ø28.0 mm</strong> · 布尔干涉 = <strong>0.000 mm³</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: OpenFOAM CFD -->
+    <section id="panel-cfd" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-3">
+          <div class="text-[var(--muted-foreground)]">CFD 海平面推力 (VV-15)</div>
+          <div class="text-lg font-mono font-bold text-[var(--primary)] mt-0.5">5026.6 N</div>
+          <div class="text-[var(--muted-foreground)]">目标 4750–5250 N (+0.53%)</div>
+        </div>
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-3">
+          <div class="text-[var(--muted-foreground)]">马赫环 &amp; 出口马赫 (VV-16/18)</div>
+          <div class="text-lg font-mono font-bold mt-0.5">2 cells · M2.43</div>
+          <div class="text-[var(--muted-foreground)]">峰值 M=3.14 / M=2.19</div>
+        </div>
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-3">
+          <div class="text-[var(--muted-foreground)]">3D 喷注压降刚度 (VV-20)</div>
+          <div class="text-lg font-mono font-bold text-[var(--success)] mt-0.5">19.01 % Pc</div>
+          <div class="text-[var(--muted-foreground)]">ΔP = 0.5514 MPa (限 14–32%)</div>
+        </div>
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-3">
+          <div class="text-[var(--muted-foreground)]">7 孔流量不均匀度 (VV-21)</div>
+          <div class="text-lg font-mono font-bold text-[var(--success)] mt-0.5">3.71 %</div>
+          <div class="text-[var(--muted-foreground)]">68,136 cells · 307 步收敛</div>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h3 class="text-sm font-semibold">OpenFOAM rhoPimpleFoam — 喷管与尾焰中心轴马赫数曲线 M(x)</h3>
+          <span class="text-xs font-mono text-[var(--muted-foreground)]">质量守恒误差 4.13% · Pe/Pa = 1.184 (无分离)</span>
+        </div>
+        <div id="machChart" class="w-full overflow-x-auto"></div>
+      </div>
+
+      <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h3 class="text-sm font-semibold">OpenFOAM simpleFoam — 7 孔同轴喷注器逐孔氧化剂流量分配 (kg/s)</h3>
+          <span class="text-xs font-mono text-[var(--muted-foreground)]">均值 0.2543 kg/s · 最大偏差 3.71% (&lt;= 5.0%)</span>
+        </div>
+        <div id="injChart" class="w-full overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CalculiX FEA -->
+    <section id="panel-fea" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-3">
+          <div class="text-[var(--muted-foreground)]">外壳 FoS (VV-22)</div>
+          <div class="text-lg font-mono font-bold text-[var(--success)] mt-0.5">14.20x</div>
+          <div class="text-[var(--muted-foreground)]">VM 14.79 MPa</div>
+        </div>
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-3">
+          <div class="text-[var(--muted-foreground)]">喷注盘 FoS (VV-23)</div>
+          <div class="text-lg font-mono font-bold text-[var(--success)] mt-0.5">2.10x</div>
+          <div class="text-[var(--muted-foreground)]">VM 100.19 MPa</div>
+        </div>
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-3">
+          <div class="text-[var(--muted-foreground)]">螺栓法兰 FoS (VV-24)</div>
+          <div class="text-lg font-mono font-bold text-[var(--success)] mt-0.5">2.60x</div>
+          <div class="text-[var(--muted-foreground)]">预紧裕度 1.88x</div>
+        </div>
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-3">
+          <div class="text-[var(--muted-foreground)]">12s 喉部峰值 (VV-27)</div>
+          <div class="text-lg font-mono font-bold text-[var(--warning)] mt-0.5">909.8 K</div>
+          <div class="text-[var(--muted-foreground)]">紫铜限值 &lt;= 920 K</div>
+        </div>
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-3">
+          <div class="text-[var(--muted-foreground)]">外壳 / O圈 (VV-28/29)</div>
+          <div class="text-lg font-mono font-bold text-[var(--primary)] mt-0.5">394 / 427 K</div>
+          <div class="text-[var(--muted-foreground)]">限值 430 / 460 K</div>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h3 class="text-sm font-semibold">CalculiX 2.21 *HEAT TRANSFER — 0 → 12 秒瞬态传热温升曲线（Bartz 对流热流 8.93 MW/m²）</h3>
+          <span class="text-xs font-mono text-[var(--muted-foreground)]">2,059 CAX3 单元 · 14 步无回退收敛</span>
+        </div>
+        <div id="thermalChart" class="w-full overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: V&V Matrix & BOM -->
+    <section id="panel-vv" class="tab-panel hidden space-y-4">
+      <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold">32 项 V&amp;V 契约验收矩阵（全部锁定 cad_hash = a0b966a31ae582fb）</h3>
+          <select id="domainFilter" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <option value="ALL">全部领域 (32)</option>
+            <option value="PROPULSION_1D">Andie · 0D/1D 推进 (7)</option>
+            <option value="CAD_GEOMETRY">Dave · 3D CAD (6)</option>
+            <option value="CFD_NOZZLE">Vera · 喷管马赫环 CFD (5)</option>
+            <option value="CFD_INJECTOR">Vera · 3D 喷注 CFD (3)</option>
+            <option value="FEA_STRUCTURAL">Vera · MEOP 结构 FEA (5)</option>
+            <option value="FEA_THERMAL">Vera · 12s 传热 FEA (3)</option>
+            <option value="DFM_COST">Forge · 3轴 CNC / BOM / 视觉 (3)</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs">
+            <thead>
+              <tr class="text-left text-[var(--muted-foreground)] border-b border-[var(--border)]">
+                <th class="py-2 pr-2">ID</th>
+                <th class="py-2 pr-2">验证项</th>
+                <th class="py-2 pr-2">责任 Agent</th>
+                <th class="py-2 pr-2">实测值</th>
+                <th class="py-2 pr-2">契约阈值</th>
+                <th class="py-2 text-right">状态</th>
+              </tr>
+            </thead>
+            <tbody id="vvBody" class="divide-y divide-[var(--border)]/60 font-mono"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2">
+        <h3 class="text-sm font-semibold">Forge 逐件原型 BOM 与 3 轴 CNC 加工成本表（合计 $2,483.88 / 预算 $2,500）</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs">
+            <thead>
+              <tr class="text-left text-[var(--muted-foreground)] border-b border-[var(--border)]">
+                <th class="py-2 pr-2">零部件</th>
+                <th class="py-2 pr-2">材料</th>
+                <th class="py-2 pr-2">成品 / 毛坯</th>
+                <th class="py-2 pr-2">原料费</th>
+                <th class="py-2 pr-2">CNC 工时 / 加工费</th>
+                <th class="py-2 text-right">小计</th>
+              </tr>
+            </thead>
+            <tbody id="bomBody" class="divide-y divide-[var(--border)]/60 font-mono"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ========= EXACT ITERATION 3 DATA (cad_hash = a0b966a31ae582fb) =========
+    const CONTOUR_X = [0.0,10.8,21.6,32.4,43.2,54.0,64.8,75.6,86.4,93.05,97.49,101.58,105.11,108.58,112.26,115.93,119.6,123.27,126.35,129.51,133.05,136.86,140.86,144.19,146.05,147.89,149.71,151.5,159.07,169.55,180.02,190.5,200.98,211.45,218.44];
+    const CONTOUR_R = [58.0,58.0,58.0,58.0,58.0,58.0,58.0,58.0,58.0,57.78,56.62,54.53,51.61,47.56,43.18,38.8,34.43,30.05,26.61,24.05,22.03,20.62,19.85,19.71,19.82,20.08,20.47,21.0,23.74,27.56,31.37,35.18,39.0,42.81,45.35];
+
+    const NOZ_X = [3,21,33,45,63,75,93,105,123,135,147,162,175,190,205,221,237,248,264,280,290,307,323,339,350,366,377,394,410,421,438,455,466,483,494,511,522,539,556,568,585,596,614,625,643,654,672,683,701,713,725,742,754,772,784,802,814,826,844,856];
+    const NOZ_M = [0.079,0.08,0.08,0.082,0.087,0.096,0.125,0.169,0.321,0.522,0.763,1.3,1.666,2.021,2.307,2.608,2.728,2.791,2.875,2.949,3.0,3.076,3.124,3.144,3.122,2.964,2.6,2.067,1.928,1.922,1.936,1.958,1.979,2.018,2.046,2.089,2.116,2.148,2.169,2.176,2.184,2.186,2.175,2.168,2.15,2.131,2.093,2.06,2.01,1.983,1.956,1.92,1.898,1.869,1.854,1.832,1.812,1.791,1.754,1.735];
+    const INJ_FLOWS = [
+      { el: 'Center', v: 0.2637 }, { el: 'Outer-1', v: 0.2524 }, { el: 'Outer-2', v: 0.2531 },
+      { el: 'Outer-3', v: 0.2489 }, { el: 'Outer-4', v: 0.2570 }, { el: 'Outer-5', v: 0.2528 }, { el: 'Outer-6', v: 0.2521 }
+    ];
+    const TH_T = [0.5,1.0,1.75,2.75,3.75,4.75,5.75,6.75,7.75,8.75,9.75,10.75,11.75,12.0];
+    const TH_THROAT = [471.7,543.2,605.0,659.0,699.8,733.5,763.2,790.2,815.3,839.2,861.9,883.7,904.6,909.8];
+    const TH_HOUS = [295.0,295.0,295.3,296.8,300.0,305.2,312.6,321.8,332.9,345.4,359.3,374.2,389.9,393.9];
+    const TH_ORING = [295.1,295.4,297.5,303.6,312.6,323.7,336.3,349.9,364.1,378.7,393.5,408.4,423.2,426.9];
+
+    const VV_ROWS = [
+      ['VV-01','1D 海平面推力','PROPULSION_1D','ANDIE','4819.0 N','4750–5250 N'],
+      ['VV-02','室压 Pc 包络','PROPULSION_1D','ANDIE','2.90 MPa','2.0–3.5 MPa'],
+      ['VV-03','乙醇/N₂O 混合比 O/F','PROPULSION_1D','ANDIE','3.52','3.5–5.5'],
+      ['VV-04','燃烧室特征长度 L*','PROPULSION_1D','ANDIE','1.010 m','1.0–1.6 m'],
+      ['VV-05','1D 出口压比 Pe/Pa','PROPULSION_1D','ANDIE','0.7901','0.55–0.85'],
+      ['VV-06','1D 氧化剂喷注刚度','PROPULSION_1D','ANDIE','16.59 %','15–30 %'],
+      ['VV-07','1D 海平面比冲 Isp','PROPULSION_1D','ANDIE','209.95 s','200–265 s'],
+      ['VV-08','全部 B-Rep 实体有效','CAD_GEOMETRY','DAVE','TRUE','true'],
+      ['VV-09','零件间布尔干涉体积','CAD_GEOMETRY','DAVE','0.000 mm³','<= 0.5 mm³'],
+      ['VV-10','7 孔同轴流道贯通与筋宽','CAD_GEOMETRY','DAVE','TRUE (16.8 mm)','true'],
+      ['VV-11','O 形圈密封槽标准合规','CAD_GEOMETRY','DAVE','TRUE','true'],
+      ['VV-12','发动机总干重预算','CAD_GEOMETRY','DAVE','17.091 kg','<= 24.0 kg'],
+      ['VV-13','7 组件 STEP & GLB 完整导出','CAD_GEOMETRY','DAVE','TRUE','true'],
+      ['VV-14','OpenFOAM 喷管质量守恒误差','CFD_NOZZLE','VERA','4.13 %','<= 8.0 %'],
+      ['VV-15','OpenFOAM CFD 海平面推力','CFD_NOZZLE','VERA','5026.6 N','4750–5250 N'],
+      ['VV-16','CFD 喷管出口马赫数','CFD_NOZZLE','VERA','2.426 Mach','2.1–3.6 Mach'],
+      ['VV-17','喷管内部无流动分离 (Pe/Pa)','CFD_NOZZLE','VERA','1.184','0.45–1.80'],
+      ['VV-18','尾焰可见马赫环检测','CFD_NOZZLE','VERA','2 cells','>= 2 cells'],
+      ['VV-19','OpenFOAM 3D 喷注器收敛','CFD_INJECTOR','VERA','TRUE (307步)','true'],
+      ['VV-20','CFD 喷注压降刚度 dP/Pc','CFD_INJECTOR','VERA','19.01 %','14–32 %'],
+      ['VV-21','7 孔流量不均匀度','CFD_INJECTOR','VERA','3.71 %','<= 5.0 %'],
+      ['VV-22','外壳 MEOP 结构安全系数','FEA_STRUCTURAL','VERA','14.20 FoS','>= 2.0 FoS'],
+      ['VV-23','喷注盘 MEOP 安全系数','FEA_STRUCTURAL','VERA','2.10 FoS','>= 2.0 FoS'],
+      ['VV-24','螺栓法兰 MEOP 安全系数','FEA_STRUCTURAL','VERA','2.60 FoS','>= 2.0 FoS'],
+      ['VV-25','螺栓预紧防分离裕度','FEA_STRUCTURAL','VERA','1.88 ratio','>= 1.5'],
+      ['VV-26','法兰密封面张开变形','FEA_STRUCTURAL','VERA','0.0069 mm','<= 0.08 mm'],
+      ['VV-27','12s 喉部内壁最高温','FEA_THERMAL','VERA','909.8 K','<= 920 K'],
+      ['VV-28','12s 外壳外壁最高温','FEA_THERMAL','VERA','393.9 K','<= 430 K'],
+      ['VV-29','12s O 形圈密封槽最高温','FEA_THERMAL','VERA','426.9 K','<= 460 K'],
+      ['VV-30','3 轴 CNC / 车削 10 项 DFM','DFM_COST','FORGE','10/10 PASS','true'],
+      ['VV-31','原型 BOM + 机加工总成本','DFM_COST','FORGE','$2,483.88','<= $2,500'],
+      ['VV-32','4 视角独立视觉看图质检','DFM_COST','FORGE','PASS','true']
+    ];
+
+    const BOM_ROWS = [
+      ['Heat-Sink Liner','C11000 ETP Cu','9.06 / 27.99 kg','$517.82','4.80 h / $408.00','$925.82'],
+      ['Outer Chamber-Nozzle Housing','6061-T6 Al','4.48 / 23.45 kg','$199.29','4.20 h / $357.00','$556.29'],
+      ['7-Element Injector Manifold Plate','6061-T6 Al','2.19 / 3.86 kg','$32.85','3.40 h / $289.00','$321.85'],
+      ['Oxidizer Manifold Dome Cap','6061-T6 Al','0.79 / 6.47 kg','$54.96','2.80 h / $238.00','$292.96'],
+      ['7× Coaxial Injector Posts','C36000 Brass','0.03 / 1.16 kg','$16.31','1.76 h / $149.60','$165.91'],
+      ['Thrust Mount Flange','6061-T6 Al','0.34 / 3.18 kg','$27.06','1.60 h / $136.00','$163.06'],
+      ['Fasteners & Seals (10×M6 + Cu/Viton)','Gr 12.9 + Cu','0.20 kg / COTS','$58.00','0.00 h / $0.00','$58.00']
+    ];
+
+    // ========= LIGHTWEIGHT ZERO-CDN 3D CAD RENDERER (PAINTER'S + PHONG SHADING) =========
+    const PARTS = [
+      { id: 'housing', name: 'Outer Housing (6061-T6)', mass: '4.48 kg', color: [194,204,214], explodeX: 165, visible: true },
+      { id: 'liner',   name: 'Heat-Sink Liner (Cu)',    mass: '9.06 kg', color: [198,118,62],  explodeX: 25,  visible: true },
+      { id: 'mount',   name: 'Thrust Mount Flange',     mass: '0.34 kg', color: [52,120,235],  explodeX: -48, visible: true },
+      { id: 'inj',     name: 'Injector Plate (7-Elem)', mass: '2.19 kg', color: [212,220,228], explodeX: -112,visible: true },
+      { id: 'posts',   name: '7× Coaxial Posts (Brass)',mass: '0.03 kg', color: [222,172,66],  explodeX: -165,visible: true },
+      { id: 'dome',    name: 'Oxidizer Dome Cap',       mass: '0.79 kg', color: [176,186,198], explodeX: -222,visible: true },
+      { id: 'bolts',   name: '10× M6 Bolts & Seals',    mass: '0.20 kg', color: [88,102,118],  explodeX: -278,visible: true }
+    ];
+
+    function revolveQuads(profile, segs, partId, baseColor, cutaway) {
+      const quads = [];
+      const maxAng = cutaway ? Math.PI : Math.PI * 2;
+      const nSeg = cutaway ? Math.max(12, Math.round(segs / 2)) : segs;
+      for (let i = 0; i < profile.length; i++) {
+        const [x0, r0] = profile[i];
+        const [x1, r1] = profile[(i + 1) % profile.length];
+        if (Math.hypot(x1 - x0, r1 - r0) < 0.05) continue;
+        for (let s = 0; s < nSeg; s++) {
+          const a0 = (s / nSeg) * maxAng;
+          const a1 = ((s + 1) / nSeg) * maxAng;
+          const p00 = [x0, r0 * Math.cos(a0), r0 * Math.sin(a0)];
+          const p10 = [x1, r1 * Math.cos(a0), r1 * Math.sin(a0)];
+          const p11 = [x1, r1 * Math.cos(a1), r1 * Math.sin(a1)];
+          const p01 = [x0, r0 * Math.cos(a1), r0 * Math.sin(a1)];
+          quads.push({ pts: [p00, p10, p11, p01], partId, color: baseColor });
+        }
+      }
+      // Cutaway section caps (clean flat cross-section tint)
+      if (cutaway) {
+        const capCol = baseColor.map(c => Math.min(255, Math.round(c * 0.85)));
+        const cx = profile.reduce((a, p) => a + p[0], 0) / profile.length;
+        const cr = profile.reduce((a, p) => a + p[1], 0) / profile.length;
+        for (let i = 0; i < profile.length; i++) {
+          const [x0, r0] = profile[i];
+          const [x1, r1] = profile[(i + 1) % profile.length];
+          quads.push({ pts: [[x0, r0, 0], [x1, r1, 0], [cx, cr, 0]], partId, color: capCol });
+          quads.push({ pts: [[x1, -r1, 0], [x0, -r0, 0], [cx, -cr, 0]], partId, color: capCol });
+        }
+      }
+      return quads;
+    }
+
+    function makeCylinder(x0, x1, r, cy, cz, segs, partId, color) {
+      const quads = [];
+      for (let s = 0; s < segs; s++) {
+        const a0 = (s / segs) * Math.PI * 2;
+        const a1 = ((s + 1) / segs) * Math.PI * 2;
+        const p00 = [x0, cy + r * Math.cos(a0), cz + r * Math.sin(a0)];
+        const p10 = [x1, cy + r * Math.cos(a0), cz + r * Math.sin(a0)];
+        const p11 = [x1, cy + r * Math.cos(a1), cz + r * Math.sin(a1)];
+        const p01 = [x0, cy + r * Math.cos(a1), cz + r * Math.sin(a1)];
+        quads.push({ pts: [p00, p10, p11, p01], partId, color });
+      }
+      return quads;
+    }
+
+    function makeBox(x0, x1, y0, y1, z0, z1, partId, color) {
+      const faces = [
+        [[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]],
+        [[x0,y0,z1],[x0,y1,z1],[x1,y1,z1],[x1,y0,z1]],
+        [[x0,y0,z0],[x0,y0,z1],[x1,y0,z1],[x1,y0,z0]],
+        [[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],
+        [[x0,y0,z0],[x0,y1,z0],[x0,y1,z1],[x0,y0,z1]],
+        [[x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0]]
+      ];
+      return faces.map(pts => ({ pts, partId, color }));
+    }
+
+    function buildSceneGeometry(cutaway) {
+      const all = [];
+      // 1. Copper Heat-Sink Liner (real Iter 3 contour!)
+      const linerProf = CONTOUR_X.filter((_, i) => i % 2 === 0 || i === CONTOUR_X.length - 1)
+        .map((x, idx, arr) => {
+          const origIdx = Math.min(CONTOUR_X.length - 1, idx * 2);
+          return [CONTOUR_X[origIdx], CONTOUR_R[origIdx]];
+        });
+      linerProf.push([218.44, 49.35], [156.0, 62.05], [0.0, 62.05]);
+      all.push(...revolveQuads(linerProf, 28, 'liner', PARTS[1].color, cutaway));
+
+      // 2. Outer Structural Housing + Bolt Flange
+      const housProf = [
+        [0, 62.2],[156, 62.2],[218.44, 49.5],[218.44, 62.7],[156, 77.7],[20.5, 77.7],[14.5, 83.7],[14.5, 106],[0, 106]
+      ];
+      all.push(...revolveQuads(housProf, 28, 'housing', PARTS[0].color, cutaway));
+
+      // 3. Blue Thrust Mount Flange + 2 Mounting Ears
+      const mountProf = [[-5.7, 65.2],[-0.2, 65.2],[-0.2, 106],[-5.7, 106]];
+      all.push(...revolveQuads(mountProf, 28, 'mount', PARTS[2].color, cutaway));
+      all.push(...makeBox(-5.7, -0.2, -18, 18, 96, 128, 'mount', PARTS[2].color));
+      if (!cutaway) {
+        all.push(...makeBox(-5.7, -0.2, -18, 18, -128, -96, 'mount', PARTS[2].color));
+      }
+
+      // 4. Injector Manifold Plate + Spigot
+      const injProf = [[-27.9, 10],[-0.2, 10],[-0.2, 64.7],[-5.9, 64.7],[-5.9, 106],[-27.9, 106]];
+      all.push(...revolveQuads(injProf, 28, 'inj', PARTS[3].color, cutaway));
+
+      // 5. 7x Brass Coaxial Injector Posts (1 center + 6 ring @ R24)
+      const centers = [[0, 0]];
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * Math.PI * 2;
+        centers.push([24 * Math.cos(a), 24 * Math.sin(a)]);
+      }
+      centers.forEach(([cy, cz]) => {
+        if (cutaway && cz < -1) return;
+        all.push(...makeCylinder(-35, -0.4, 3.05, cy, cz, 10, 'posts', PARTS[4].color));
+      });
+
+      // 6. Oxidizer Dome Cap
+      const domeProf = [
+        [-28.1, 36],[-54.1, 30.6],[-60.1, 14],[-81, 14],[-81, 21],[-59.1, 21],[-59.1, 37],[-39, 41],[-33.1, 106],[-28.1, 106]
+      ];
+      all.push(...revolveQuads(domeProf, 26, 'dome', PARTS[5].color, cutaway));
+
+      // 7. 10x M6 Socket-Head Bolts + Copper Gasket Ring
+      const gasketProf = [[-2.0, 74],[-0.2, 74],[-0.2, 78],[-2.0, 78]];
+      all.push(...revolveQuads(gasketProf, 24, 'bolts', [214,116,64], cutaway));
+      for (let k = 0; k < 10; k++) {
+        const a = (k / 10) * Math.PI * 2;
+        const by = 98 * Math.cos(a), bz = 98 * Math.sin(a);
+        if (cutaway && bz < -1) continue;
+        all.push(...makeCylinder(-39.2, -33.2, 5.2, by, bz, 8, 'bolts', [64,76,92]));
+        all.push(...makeCylinder(-33.2, 23.0, 3.0, by, bz, 8, 'bolts', PARTS[6].color));
+        all.push(...makeCylinder(14.7, 19.6, 5.4, by, bz, 6, 'bolts', [64,76,92]));
+      }
+      return all;
+    }
+
+    let yaw = -0.68, pitch = 0.34, zoom = 1.15;
+    let explodePct = 35, cutaway = false, autoPlaying = false;
+    let scenePolys = buildSceneGeometry(false);
+
+    const canvas = document.getElementById('cadCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function renderCAD() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth || 800;
+      const h = canvas.clientHeight || 460;
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cs = getComputedStyle(document.documentElement);
+      const isLight = document.documentElement.classList.contains('light');
+      const bgTop = isLight ? '#eef2f7' : '#08101f';
+      const bgBot = isLight ? '#dbe3ee' : '#0f172a';
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, bgTop);
+      grad.addColorStop(1, bgBot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+      const cpitch = Math.cos(pitch), spitch = Math.sin(pitch);
+      const partMap = Object.fromEntries(PARTS.map(p => [p.id, p]));
+      const exFactor = explodePct / 100;
+      const scale = (Math.min(w, h) * 0.0029) * zoom;
+      const dist = 780;
+      const ox = w * 0.52, oy = h * 0.52;
+
+      const lightDir = [0.45, 0.72, 0.53];
+      const lLen = Math.hypot(...lightDir);
+      const lx = lightDir[0]/lLen, ly = lightDir[1]/lLen, lz = lightDir[2]/lLen;
+
+      const drawList = [];
+      for (let i = 0; i < scenePolys.length; i++) {
+        const poly = scenePolys[i];
+        const pInfo = partMap[poly.partId];
+        if (!pInfo || !pInfo.visible) continue;
+        const shiftX = pInfo.explodeX * exFactor - 38;
+
+        const rot = [];
+        let zSum = 0;
+        for (let j = 0; j < poly.pts.length; j++) {
+          const x = poly.pts[j][0] + shiftX;
+          const y = poly.pts[j][1];
+          const z = poly.pts[j][2];
+          // Rotate around vertical Z (yaw) then horizontal screen X (pitch)
+          const rx = x * cyaw - y * syaw;
+          const ry = x * syaw + y * cyaw;
+          const rz = z;
+          const fy = ry * cpitch - rz * spitch;
+          const fz = ry * spitch + rz * cpitch;
+          rot.push([rx, fz, fy]); // screenX=rx, screenY=-fz, depth=fy
+          zSum += fy;
+        }
+        // Surface normal for Phong lighting
+        const a = rot[0], b = rot[1], c = rot[2];
+        const ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2];
+        const vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
+        let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        nx /= nl; ny /= nl; nz /= nl;
+        const diff = Math.abs(nx*lx + ny*ly + nz*lz);
+        const spec = Math.pow(Math.max(0, Math.abs(nz)), 14) * 0.25;
+        const shade = 0.34 + 0.66 * diff + spec;
+
+        const proj = rot.map(([px, py, pd]) => {
+          const persp = dist / (dist + pd);
+          return [ox + px * scale * persp, oy - py * scale * persp];
+        });
+        drawList.push({ z: zSum / rot.length, proj, col: poly.color, shade });
+      }
+
+      drawList.sort((a, b) => b.z - a.z);
+      for (let i = 0; i < drawList.length; i++) {
+        const d = drawList[i];
+        const r = Math.min(255, Math.round(d.col[0] * d.shade));
+        const g = Math.min(255, Math.round(d.col[1] * d.shade));
+        const b = Math.min(255, Math.round(d.col[2] * d.shade));
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+        ctx.strokeStyle = `rgba(${r},${g},${b},0.6)`;
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(d.proj[0][0], d.proj[0][1]);
+        for (let k = 1; k < d.proj.length; k++) ctx.lineTo(d.proj[k][0], d.proj[k][1]);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    // Pointer orbit controls
+    let dragging = false, lastX = 0, lastY = 0;
+    canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      yaw += (e.clientX - lastX) * 0.008;
+      pitch = Math.max(-1.35, Math.min(1.35, pitch + (e.clientY - lastY) * 0.008));
+      lastX = e.clientX; lastY = e.clientY;
+      renderCAD();
+    });
+    canvas.addEventListener('pointerup', () => { dragging = false; });
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      zoom = Math.max(0.55, Math.min(2.4, zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+      renderCAD();
+    }, { passive: false });
+
+    // Toolbar controls
+    const explodeSlider = document.getElementById('explodeSlider');
+    const explodeVal = document.getElementById('explodeVal');
+    explodeSlider.addEventListener('input', e => {
+      autoPlaying = false;
+      document.getElementById('playExplodeBtn').textContent = '▶ 自动爆炸';
+      explodePct = Number(e.target.value);
+      explodeVal.textContent = explodePct + '%';
+      renderCAD();
+    });
+
+    let animPhase = 0;
+    document.getElementById('playExplodeBtn').addEventListener('click', () => {
+      autoPlaying = !autoPlaying;
+      document.getElementById('playExplodeBtn').textContent = autoPlaying ? '⏸ 暂停动画' : '▶ 自动爆炸';
+      if (autoPlaying) tickExplode();
+    });
+    function tickExplode() {
+      if (!autoPlaying) return;
+      animPhase += 0.04;
+      explodePct = Math.round(((Math.sin(animPhase - Math.PI / 2) + 1) / 2) * 100);
+      explodeSlider.value = String(explodePct);
+      explodeVal.textContent = explodePct + '%';
+      renderCAD();
+      requestAnimationFrame(tickExplode);
+    }
+
+    document.getElementById('cutawayBtn').addEventListener('click', e => {
+      cutaway = !cutaway;
+      e.target.textContent = cutaway ? '✂ 1/2 剖切：开' : '✂ 1/2 剖切：关';
+      scenePolys = buildSceneGeometry(cutaway);
+      renderCAD();
+    });
+
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = btn.dataset.view;
+        if (v === 'iso') { yaw = -0.68; pitch = 0.34; zoom = 1.15; }
+        if (v === 'side') { yaw = 0.0; pitch = 0.02; zoom = 1.25; }
+        if (v === 'inj') { yaw = 2.45; pitch = 0.32; zoom = 1.25; }
+        renderCAD();
+      });
+    });
+    document.getElementById('zoomInBtn').addEventListener('click', () => { zoom = Math.min(2.4, zoom * 1.15); renderCAD(); });
+    document.getElementById('zoomOutBtn').addEventListener('click', () => { zoom = Math.max(0.55, zoom * 0.85); renderCAD(); });
+
+    // Part toggles
+    const toggleBox = document.getElementById('partToggles');
+    function renderPartToggles() {
+      toggleBox.innerHTML = PARTS.map((p, idx) => `
+        <button data-idx="${idx}" class="part-toggle flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs transition ${
+          p.visible ? 'bg-[var(--background)] border-[var(--border)] text-[var(--foreground)]' : 'opacity-45 line-through border-[var(--border)]'
+        }">
+          <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:rgb(${p.color.join(',')})"></span>
+          <span>${p.name}</span>
+          <span class="font-mono text-[var(--muted-foreground)]">${p.mass}</span>
+        </button>
+      `).join('');
+      toggleBox.querySelectorAll('.part-toggle').forEach(b => {
+        b.addEventListener('click', () => {
+          const i = Number(b.dataset.idx);
+          PARTS[i].visible = !PARTS[i].visible;
+          renderPartToggles();
+          renderCAD();
+        });
+      });
+    }
+    renderPartToggles();
+
+    // ========= INTERACTIVE SVG SIMULATION CHARTS =========
+    function renderMachChart() {
+      const W = 760, H = 220, padL = 48, padR = 20, padT = 18, padB = 34;
+      const maxX = 870, maxY = 3.5;
+      const sx = x => padL + (x / maxX) * (W - padL - padR);
+      const sy = y => H - padB - (y / maxY) * (H - padT - padB);
+      const pathD = NOZ_X.map((x, i) => `${i === 0 ? 'M' : 'L'}${sx(x).toFixed(1)},${sy(NOZ_M[i]).toFixed(1)}`).join(' ');
+      const xExit = sx(218.44);
+      document.getElementById('machChart').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[540px] h-auto">
+          ${[0,1,2,3].map(v => `<line x1="${padL}" x2="${W-padR}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--border)" stroke-dasharray="3 3" />
+            <text x="${padL-8}" y="${sy(v)+4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">M${v}</text>`).join('')}
+          ${[0,200,400,600,800].map(v => `<text x="${sx(v)}" y="${H-10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${v} mm</text>`).join('')}
+          <line x1="${xExit}" x2="${xExit}" y1="${padT}" y2="${H-padB}" stroke="var(--warning)" stroke-dasharray="5 4" stroke-width="1.5" />
+          <text x="${xExit+6}" y="${padT+12}" fill="var(--warning)" font-size="12">喷管出口 x=218.4mm</text>
+          <path d="${pathD}" fill="none" stroke="var(--chart-1)" stroke-width="2.5" />
+          <circle cx="${sx(338.14)}" cy="${sy(3.143)}" r="5" fill="var(--error)" />
+          <text x="${sx(338.14)+8}" y="${sy(3.143)-4}" fill="var(--error)" font-size="12" font-weight="600">马赫环 #1 (M=3.14)</text>
+          <circle cx="${sx(592.01)}" cy="${sy(2.186)}" r="5" fill="var(--error)" />
+          <text x="${sx(592.01)+8}" y="${sy(2.186)-6}" fill="var(--error)" font-size="12" font-weight="600">马赫环 #2 (M=2.19)</text>
+        </svg>
+      `;
+    }
+
+    function renderInjChart() {
+      const W = 760, H = 200, padL = 56, padR = 20, padT = 18, padB = 34;
+      const maxY = 0.32;
+      const sy = y => H - padB - (y / maxY) * (H - padT - padB);
+      const bw = (W - padL - padR) / INJ_FLOWS.length;
+      const meanY = sy(0.2543);
+      document.getElementById('injChart').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[500px] h-auto">
+          ${[0,0.1,0.2,0.3].map(v => `<line x1="${padL}" x2="${W-padR}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--border)" stroke-dasharray="3 3" />
+            <text x="${padL-8}" y="${sy(v)+4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${v.toFixed(1)}</text>`).join('')}
+          ${INJ_FLOWS.map((d, i) => {
+            const x = padL + i * bw + bw * 0.2;
+            const rectW = bw * 0.6;
+            const y = sy(d.v);
+            return `<rect x="${x}" y="${y}" width="${rectW}" height="${H-padB-y}" rx="4" fill="var(--chart-2)" opacity="0.88" />
+              <text x="${x+rectW/2}" y="${y-5}" text-anchor="middle" fill="var(--foreground)" font-size="12">${d.v.toFixed(4)}</text>
+              <text x="${x+rectW/2}" y="${H-10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${d.el}</text>`;
+          }).join('')}
+          <line x1="${padL}" x2="${W-padR}" y1="${meanY}" y2="${meanY}" stroke="var(--success)" stroke-dasharray="5 3" stroke-width="1.5" />
+          <text x="${W-padR-4}" y="${meanY-6}" text-anchor="end" fill="var(--success)" font-size="12">均值 0.2543 kg/s (不均度 3.71%)</text>
+        </svg>
+      `;
+    }
+
+    function renderThermalChart() {
+      const W = 760, H = 240, padL = 54, padR = 20, padT = 18, padB = 34;
+      const sx = t => padL + (t / 12.2) * (W - padL - padR);
+      const sy = k => H - padB - ((k - 250) / 750) * (H - padT - padB);
+      const mkPath = arr => TH_T.map((t, i) => `${i === 0 ? 'M' : 'L'}${sx(t).toFixed(1)},${sy(arr[i]).toFixed(1)}`).join(' ');
+      document.getElementById('thermalChart').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[540px] h-auto">
+          ${[300,500,700,900].map(v => `<line x1="${padL}" x2="${W-padR}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--border)" stroke-dasharray="3 3" />
+            <text x="${padL-8}" y="${sy(v)+4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${v}K</text>`).join('')}
+          ${[0,3,6,9,12].map(v => `<text x="${sx(v)}" y="${H-10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${v}s</text>`).join('')}
+          <line x1="${padL}" x2="${W-padR}" y1="${sy(920)}" y2="${sy(920)}" stroke="var(--error)" stroke-dasharray="5 4" />
+          <text x="${padL+6}" y="${sy(920)-5}" fill="var(--error)" font-size="12">紫铜软化限值 920 K</text>
+          <line x1="${padL}" x2="${W-padR}" y1="${sy(430)}" y2="${sy(430)}" stroke="var(--chart-1)" stroke-dasharray="4 4" />
+          <text x="${padL+6}" y="${sy(430)-5}" fill="var(--chart-1)" font-size="12">6061-T6 外壳限值 430 K</text>
+          <path d="${mkPath(TH_THROAT)}" fill="none" stroke="var(--chart-3)" stroke-width="2.6" />
+          <path d="${mkPath(TH_ORING)}" fill="none" stroke="var(--warning)" stroke-width="2.2" />
+          <path d="${mkPath(TH_HOUS)}" fill="none" stroke="var(--chart-1)" stroke-width="2.2" />
+          <text x="${sx(12)-6}" y="${sy(909.8)+14}" text-anchor="end" fill="var(--chart-3)" font-size="12" font-weight="600">喉部 909.8 K</text>
+          <text x="${sx(12)-6}" y="${sy(426.9)-6}" text-anchor="end" fill="var(--warning)" font-size="12">O形圈 426.9 K</text>
+          <text x="${sx(12)-6}" y="${sy(393.9)+14}" text-anchor="end" fill="var(--chart-1)" font-size="12">外壳 393.9 K</text>
+        </svg>
+      `;
+    }
+
+    // ========= TABLES & TABS =========
+    function renderVVTable(domain) {
+      const rows = domain === 'ALL' ? VV_ROWS : VV_ROWS.filter(r => r[2] === domain);
+      document.getElementById('vvBody').innerHTML = rows.map(r => `
+        <tr>
+          <td class="py-1.5 pr-2 font-semibold text-[var(--primary)]">${r[0]}</td>
+          <td class="py-1.5 pr-2 font-sans">${r[1]}</td>
+          <td class="py-1.5 pr-2 text-[var(--muted-foreground)]">${r[3]}</td>
+          <td class="py-1.5 pr-2">${r[4]}</td>
+          <td class="py-1.5 pr-2 text-[var(--muted-foreground)]">${r[5]}</td>
+          <td class="py-1.5 text-right"><span class="px-1.5 py-0.5 rounded bg-[var(--success)]/15 text-[var(--success)] font-bold">PASS</span></td>
+        </tr>
+      `).join('');
+    }
+    document.getElementById('domainFilter').addEventListener('change', e => renderVVTable(e.target.value));
+    renderVVTable('ALL');
+
+    document.getElementById('bomBody').innerHTML = BOM_ROWS.map(r => `
+      <tr>
+        <td class="py-1.5 pr-2 font-sans">${r[0]}</td>
+        <td class="py-1.5 pr-2 text-[var(--muted-foreground)]">${r[1]}</td>
+        <td class="py-1.5 pr-2">${r[2]}</td>
+        <td class="py-1.5 pr-2">${r[3]}</td>
+        <td class="py-1.5 pr-2">${r[4]}</td>
+        <td class="py-1.5 text-right text-[var(--success)] font-semibold">${r[5]}</td>
+      </tr>
+    `).join('') + `<tr class="font-bold border-t border-[var(--border)]"><td colspan="5" class="py-2 font-sans">总原型制造成本（预算 &lt;= $2,500）</td><td class="py-2 text-right text-[var(--primary)]">$2,483.88</td></tr>`;
+
+    // Tab switching
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    function selectTab(key) {
+      tabBtns.forEach(b => {
+        const active = b.dataset.tab === key;
+        b.className = `tab-btn px-3.5 py-2 rounded-lg border transition ${
+          active
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+            : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
+        }`;
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('panel-' + key).classList.remove('hidden');
+      if (key === 'cad') renderCAD();
+      if (key === 'cfd') { renderMachChart(); renderInjChart(); }
+      if (key === 'fea') { renderThermalChart(); }
+    }
+    tabBtns.forEach(b => b.addEventListener('click', () => selectTab(b.dataset.tab)));
+    window.addEventListener('resize', renderCAD);
+    window.addEventListener('themechange', renderCAD);
+    selectTab('cad');
+  </script>
+</body>
+</html>

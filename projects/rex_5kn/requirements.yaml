@@ -1,0 +1,370 @@
+project_name: "Rex 5kN Liquid Rocket Engine"
+project_description: "Autonomous multi-agent design & V&V of a 5 kN pressure-fed Ethanol/N2O 12s heat-sink liquid rocket engine manufacturable via 3-axis CNC with visible Mach diamonds."
+
+top_level_requirements:
+  - id: "REQ-TOP-01"
+    title: "5 kN Sea-Level Thrust (Ethanol/N2O, 12s)"
+    description: "Pressure-fed Ethanol / Nitrous Oxide engine producing 5.0 kN ± 5% sea-level thrust for a 12-second burn."
+    priority: "MUST"
+  - id: "REQ-TOP-02"
+    title: "3-Axis CNC Manufacturability & Assembly Integrity"
+    description: "All parts manufacturable via standard 3-axis CNC milling/lathe turning + COTS hardware, with zero geometric interference and passing visual inspection."
+    priority: "MUST"
+  - id: "REQ-TOP-03"
+    title: "Visible Mach Diamonds (No Flow Separation)"
+    description: "Supersonic sea-level exhaust plume must produce >= 2 clear Mach shock diamonds verified by OpenFOAM rhoCentralFoam without internal nozzle flow separation."
+    priority: "MUST"
+  - id: "REQ-TOP-04"
+    title: "12s Heat-Sink Thermal & MEOP Structural Survival"
+    description: "Survive 12-second uncooled firing and 1.25x MEOP pressure with structural FoS >= 2.0, zero flange separation, and safe wall/O-ring temperatures."
+    priority: "MUST"
+  - id: "REQ-TOP-05"
+    title: "Injector Stability & BOM Budget <= $2,500"
+    description: "7-element coaxial injector with stable stiffness (15-30% Pc pressure drop), < 5% flow maldistribution, and total prototype cost <= $2,500."
+    priority: "MUST"
+
+vv_tests:
+  # --- Domain: PROPULSION_1D (Andie) ---
+  - id: "VV-01"
+    parent_req_id: "REQ-TOP-01"
+    title: "1D Sea-Level Thrust Sizing"
+    domain: "PROPULSION_1D"
+    owner_role: "andie"
+    required_for_gate: "PDR"
+    units: "N"
+    min_value: 4750.0
+    max_value: 5250.0
+    description: "Isentropic 1D sea-level thrust must lie within 5000 N ± 5%."
+
+  - id: "VV-02"
+    parent_req_id: "REQ-TOP-01"
+    title: "Chamber Pressure Envelope"
+    domain: "PROPULSION_1D"
+    owner_role: "andie"
+    required_for_gate: "PDR"
+    units: "MPa"
+    min_value: 2.0
+    max_value: 3.5
+    description: "Pressure-fed N2O/Ethanol chamber pressure must stay in 2.0-3.5 MPa."
+
+  - id: "VV-03"
+    parent_req_id: "REQ-TOP-01"
+    title: "Ethanol/N2O Mixture Ratio (O/F)"
+    domain: "PROPULSION_1D"
+    owner_role: "andie"
+    required_for_gate: "PDR"
+    units: "-"
+    min_value: 3.5
+    max_value: 5.5
+    description: "Fuel-rich O/F ratio for reduced throat heat flux and stable Isp."
+
+  - id: "VV-04"
+    parent_req_id: "REQ-TOP-01"
+    title: "Characteristic Chamber Length L*"
+    domain: "PROPULSION_1D"
+    owner_role: "andie"
+    required_for_gate: "PDR"
+    units: "m"
+    min_value: 1.0
+    max_value: 1.6
+    description: "Ethanol/N2O complete combustion requires L* between 1.0 m and 1.6 m."
+
+  - id: "VV-05"
+    parent_req_id: "REQ-TOP-03"
+    title: "1D Exit-to-Ambient Pressure Ratio (Pe/Pa)"
+    domain: "PROPULSION_1D"
+    owner_role: "andie"
+    required_for_gate: "PDR"
+    units: "-"
+    min_value: 0.55
+    max_value: 0.85
+    description: "Controlled moderate over-expansion (0.55-0.85) ensures strong shock diamonds while staying safely above Summerfield separation (~0.40)."
+
+  - id: "VV-06"
+    parent_req_id: "REQ-TOP-05"
+    title: "1D Injector Stiffness (dP/Pc)"
+    domain: "PROPULSION_1D"
+    owner_role: "andie"
+    required_for_gate: "PDR"
+    units: "%"
+    min_value: 15.0
+    max_value: 30.0
+    description: "Oxidizer injector pressure drop ratio must be 15-30% of Pc to suppress chugging instability."
+
+  - id: "VV-07"
+    parent_req_id: "REQ-TOP-01"
+    title: "1D Sea-Level Specific Impulse (Isp)"
+    domain: "PROPULSION_1D"
+    owner_role: "andie"
+    required_for_gate: "PDR"
+    units: "s"
+    min_value: 200.0
+    max_value: 265.0
+    description: "Realistic delivered sea-level Isp for Ethanol/N2O at 2.0-3.5 MPa."
+
+  # --- Domain: CAD_GEOMETRY (Dave) ---
+  - id: "VV-08"
+    parent_req_id: "REQ-TOP-02"
+    title: "All B-Rep Solids Valid & Watertight"
+    domain: "CAD_GEOMETRY"
+    owner_role: "dave"
+    required_for_gate: "PDR"
+    expected_bool: true
+    description: "Every exported build123d OpenCASCADE solid must be topologically valid with positive volume."
+
+  - id: "VV-09"
+    parent_req_id: "REQ-TOP-02"
+    title: "Zero Part-to-Part Boolean Interference"
+    domain: "CAD_GEOMETRY"
+    owner_role: "dave"
+    required_for_gate: "PDR"
+    units: "mm3"
+    min_value: 0.0
+    max_value: 0.5
+    description: "Total pairwise Boolean intersection volume across non-fastener structural parts must be ~0 mm^3."
+
+  - id: "VV-10"
+    parent_req_id: "REQ-TOP-02"
+    title: "7-Element Coaxial Injector Continuity"
+    domain: "CAD_GEOMETRY"
+    owner_role: "dave"
+    required_for_gate: "PDR"
+    expected_bool: true
+    description: "All 7 coaxial injector passages must fit cleanly within chamber bore with >= 3 mm radial ligament clearance."
+
+  - id: "VV-11"
+    parent_req_id: "REQ-TOP-02"
+    title: "O-Ring / Copper Gasket Groove Standards"
+    domain: "CAD_GEOMETRY"
+    owner_role: "dave"
+    required_for_gate: "PDR"
+    expected_bool: true
+    description: "Seal grooves sit cleanly inside bolt circle and outside chamber/liner bore with >= 3.5 mm land width."
+
+  - id: "VV-12"
+    parent_req_id: "REQ-TOP-02"
+    title: "Engine Dry Mass Budget"
+    domain: "CAD_GEOMETRY"
+    owner_role: "dave"
+    required_for_gate: "CDR"
+    units: "kg"
+    min_value: 2.0
+    max_value: 24.0
+    description: "Total dry assembly mass must remain <= 24 kg for safe two-person test stand mounting."
+
+  - id: "VV-13"
+    parent_req_id: "REQ-TOP-02"
+    title: "STEP & GLB Multi-Part Export Complete"
+    domain: "CAD_GEOMETRY"
+    owner_role: "dave"
+    required_for_gate: "PDR"
+    expected_bool: true
+    description: "All 7 assembly subcomponents exported to STEP (for CNC/Gmsh) and GLB (for 3D Web UI)."
+
+  # --- Domain: CFD_NOZZLE (Vera - OpenFOAM rhoCentralFoam) ---
+  - id: "VV-14"
+    parent_req_id: "REQ-TOP-01"
+    title: "OpenFOAM Nozzle Mass Conservation"
+    domain: "CFD_NOZZLE"
+    owner_role: "vera"
+    required_for_gate: "CDR"
+    units: "%"
+    min_value: 0.0
+    max_value: 8.0
+    description: "Difference between CFD exit mass flow and 1D theoretical choked mass flow must be <= 8%."
+
+  - id: "VV-15"
+    parent_req_id: "REQ-TOP-01"
+    title: "OpenFOAM CFD Sea-Level Thrust"
+    domain: "CFD_NOZZLE"
+    owner_role: "vera"
+    required_for_gate: "CDR"
+    units: "N"
+    min_value: 4750.0
+    max_value: 5250.0
+    description: "Integrated momentum + pressure thrust at nozzle exit from OpenFOAM rhoCentralFoam."
+
+  - id: "VV-16"
+    parent_req_id: "REQ-TOP-03"
+    title: "CFD Nozzle Exit Mach Number"
+    domain: "CFD_NOZZLE"
+    owner_role: "vera"
+    required_for_gate: "CDR"
+    units: "Mach"
+    min_value: 2.1
+    max_value: 3.6
+    description: "Supersonic exit flow Mach number verified by OpenFOAM."
+
+  - id: "VV-17"
+    parent_req_id: "REQ-TOP-03"
+    title: "No Internal Nozzle Flow Separation"
+    domain: "CFD_NOZZLE"
+    owner_role: "vera"
+    required_for_gate: "CDR"
+    units: "Pe/Pa"
+    min_value: 0.45
+    max_value: 1.80
+    description: "CFD wall exit static pressure ratio Pe/Pa > 0.45 prevents Summerfield shock separation inside nozzle."
+
+  - id: "VV-18"
+    parent_req_id: "REQ-TOP-03"
+    title: "Visible Mach Diamonds Detected in Plume"
+    domain: "CFD_NOZZLE"
+    owner_role: "vera"
+    required_for_gate: "CDR"
+    units: "cells"
+    min_value: 2.0
+    max_value: 12.0
+    description: "Centerline Mach oscillation detector must find >= 2 clear supersonic shock diamonds in OpenFOAM exhaust plume."
+
+  # --- Domain: CFD_INJECTOR (Vera - OpenFOAM simpleFoam) ---
+  - id: "VV-19"
+    parent_req_id: "REQ-TOP-05"
+    title: "OpenFOAM Injector Solver Convergence"
+    domain: "CFD_INJECTOR"
+    owner_role: "vera"
+    required_for_gate: "CDR"
+    expected_bool: true
+    description: "OpenFOAM simpleFoam injector manifold simulation converged cleanly."
+
+  - id: "VV-20"
+    parent_req_id: "REQ-TOP-05"
+    title: "CFD Injector Pressure Drop Stiffness"
+    domain: "CFD_INJECTOR"
+    owner_role: "vera"
+    required_for_gate: "CDR"
+    units: "%"
+    min_value: 14.0
+    max_value: 32.0
+    description: "OpenFOAM simulated injector manifold + orifice pressure drop as % of chamber pressure."
+
+  - id: "VV-21"
+    parent_req_id: "REQ-TOP-05"
+    title: "7-Element Flow Maldistribution"
+    domain: "CFD_INJECTOR"
+    owner_role: "vera"
+    required_for_gate: "CDR"
+    units: "%"
+    min_value: 0.0
+    max_value: 5.0
+    description: "Max-to-mean mass flow deviation across center vs outer 6 coaxial elements must be <= 5%."
+
+  # --- Domain: FEA_STRUCTURAL (Vera - CalculiX ccx) ---
+  - id: "VV-22"
+    parent_req_id: "REQ-TOP-04"
+    title: "Outer Housing Structural FoS (MEOP)"
+    domain: "FEA_STRUCTURAL"
+    owner_role: "vera"
+    required_for_gate: "CDR"
+    units: "FoS"
+    min_value: 2.0
+    max_value: 50.0
+    description: "CalculiX Von Mises yield safety factor of outer chamber/nozzle housing at 1.25x MEOP."
+
+  - id: "VV-23"
+    parent_req_id: "REQ-TOP-04"
+    title: "Injector Plate Structural FoS (MEOP)"
+    domain: "FEA_STRUCTURAL"
+    owner_role: "vera"
+    required_for_gate: "CDR"
+    units: "FoS"
+    min_value: 2.0
+    max_value: 50.0
+    description: "CalculiX Von Mises yield safety factor of injector manifold plate under full dome/chamber differential pressure."
+
+  - id: "VV-24"
+    parent_req_id: "REQ-TOP-04"
+    title: "Bolted Flange & Fastener FoS (MEOP)"
+    domain: "FEA_STRUCTURAL"
+    owner_role: "vera"
+    required_for_gate: "CDR"
+    units: "FoS"
+    min_value: 2.0
+    max_value: 50.0
+    description: "Bolt tensile safety factor and flange bending stress safety factor at 1.25x MEOP."
+
+  - id: "VV-25"
+    parent_req_id: "REQ-TOP-04"
+    title: "Bolt Preload vs Pressure Separation Margin"
+    domain: "FEA_STRUCTURAL"
+    owner_role: "vera"
+    required_for_gate: "CDR"
+    units: "ratio"
+    min_value: 1.5
+    max_value: 25.0
+    description: "Total bolt clamp preload divided by MEOP axial hydrostatic end load must be >= 1.5."
+
+  - id: "VV-26"
+    parent_req_id: "REQ-TOP-04"
+    title: "Flange Seal Face Deflection"
+    domain: "FEA_STRUCTURAL"
+    owner_role: "vera"
+    required_for_gate: "CDR"
+    units: "mm"
+    min_value: 0.0
+    max_value: 0.08
+    description: "CalculiX axial separation displacement at O-ring seal groove under MEOP must be <= 0.08 mm."
+
+  # --- Domain: FEA_THERMAL (Vera - CalculiX ccx *HEAT TRANSFER) ---
+  - id: "VV-27"
+    parent_req_id: "REQ-TOP-04"
+    title: "12s Throat Inner Wall Peak Temperature"
+    domain: "FEA_THERMAL"
+    owner_role: "vera"
+    required_for_gate: "CDR"
+    units: "K"
+    min_value: 300.0
+    max_value: 920.0
+    description: "CalculiX 12-second transient thermal peak inner throat wall temp must remain below liner softening limit (920 K for C11000 Cu; Graphite allowed higher)."
+
+  - id: "VV-28"
+    parent_req_id: "REQ-TOP-04"
+    title: "12s Outer Housing Peak Temperature"
+    domain: "FEA_THERMAL"
+    owner_role: "vera"
+    required_for_gate: "CDR"
+    units: "K"
+    min_value: 290.0
+    max_value: 430.0
+    description: "Outer structural housing temperature at t=12s must stay <= 430 K to preserve 6061-T6 / 304 SS strength."
+
+  - id: "VV-29"
+    parent_req_id: "REQ-TOP-04"
+    title: "12s O-Ring Groove Peak Temperature"
+    domain: "FEA_THERMAL"
+    owner_role: "vera"
+    required_for_gate: "CDR"
+    units: "K"
+    min_value: 290.0
+    max_value: 460.0
+    description: "Viton O-ring / copper gasket interface temperature at t=12s must stay <= 460 K (187 C)."
+
+  # --- Domain: DFM_COST & VISUAL_INSPECTION (Forge - 5th Agent) ---
+  - id: "VV-30"
+    parent_req_id: "REQ-TOP-02"
+    title: "3-Axis CNC & Lathe DFM Rule Audit"
+    domain: "DFM_COST"
+    owner_role: "forge"
+    required_for_gate: "CDR"
+    expected_bool: true
+    description: "All parts pass automated 3-axis CNC checks: wall >= 2.5 mm, drill L/D <= 10, wrench clearance, zero inaccessible undercuts."
+
+  - id: "VV-31"
+    parent_req_id: "REQ-TOP-05"
+    title: "Total Prototype BOM & Machining Cost"
+    domain: "DFM_COST"
+    owner_role: "forge"
+    required_for_gate: "CDR"
+    units: "USD"
+    min_value: 200.0
+    max_value: 2500.0
+    description: "Raw billet stock + 3-axis CNC shop hours + COTS fasteners/seals must be <= $2,500."
+
+  - id: "VV-32"
+    parent_req_id: "REQ-TOP-02"
+    title: "Independent Visual Inspection (Multi-Angle/Cutaway/Exploded)"
+    domain: "VISUAL_INSPECTION"
+    owner_role: "forge"
+    required_for_gate: "CDR"
+    expected_bool: true
+    description: "5th Agent (Forge) must visually inspect rendered isometric, cutaway, exploded, and injector close-up PNGs via view_file and sign off."

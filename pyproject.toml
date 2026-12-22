@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rex-forge"
+version = "0.1.0"
+description = "Open-source multi-agent autonomous hardware engineering & V&V platform (Rex 5kN Liquid Rocket Engine)"
+requires-python = ">=3.11"
+dependencies = [
+    "build123d",
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "pyvista",
+    "trimesh",
+    "meshio",
+    "pydantic>=2.0",
+    "fastapi",
+    "uvicorn[standard]",
+    "typer",
+    "pyyaml",
+]
+
+[project.scripts]
+rex-forge = "rex_forge.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["rex_forge*"]

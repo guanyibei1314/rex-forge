@@ -1,0 +1,245 @@
+{
+  "cad_hash": "a0b966a31ae582fb",
+  "all_solids_valid": true,
+  "total_mass_kg": 17.091,
+  "total_length_mm": 299.39,
+  "max_diameter_mm": 256.0,
+  "total_interference_mm3": 0.0,
+  "interference_details": [
+    {
+      "part_a": "outer_housing",
+      "part_b": "chamber_liner",
+      "volume_mm3": 0.0
+    },
+    {
+      "part_a": "outer_housing",
+      "part_b": "thrust_mount_flange",
+      "volume_mm3": 0.0
+    },
+    {
+      "part_a": "thrust_mount_flange",
+      "part_b": "injector_plate",
+      "volume_mm3": 0.0
+    },
+    {
+      "part_a": "injector_plate",
+      "part_b": "oxidizer_dome",
+      "volume_mm3": 0.0
+    },
+    {
+      "part_a": "chamber_liner",
+      "part_b": "injector_plate",
+      "volume_mm3": 0.0
+    },
+    {
+      "part_a": "injector_plate",
+      "part_b": "coaxial_elements_0",
+      "volume_mm3": 0.0
+    }
+  ],
+  "geometry_checks": {
+    "center_to_outer_ligament_mm": 16.8,
+    "ring_ligament_mm": 16.8,
+    "chamber_edge_ligament_mm": 30.4,
+    "injector_continuity_ok": true,
+    "inner_seal_land_mm": 12.37,
+    "outer_seal_land_mm": 15.38,
+    "seal_groove_ok": true
+  },
+  "axial_layout_mm": {
+    "x_dome_tip": -80.95,
+    "x_dome_front": -27.95,
+    "x_inj_back": -27.8,
+    "x_inj_front": -5.8,
+    "x_mount_back": -5.65,
+    "x_mount_front": -0.15,
+    "x_throat": 143.569,
+    "x_exit": 218.439
+  },
+  "assembly_glb": "/home/antigravity/rex-forge/projects/rex_5kn/runs/iter_003/cad/glb/assembly.glb",
+  "parts": [
+    {
+      "name": "outer_housing",
+      "display_name": "Outer Chamber-Nozzle Housing",
+      "material": "6061_T6_Al",
+      "valid": true,
+      "volume_mm3": 1658347.09,
+      "mass_kg": 4.478,
+      "color": "#c5cdd6",
+      "explode_x_mm": 180.0,
+      "bbox_mm": [
+        [
+          0.0,
+          -106.0,
+          -105.97
+        ],
+        [
+          218.44,
+          106.0,
+          105.97
+        ]
+      ],
+      "step_file": "/home/antigravity/rex-forge/projects/rex_5kn/runs/iter_003/cad/step/outer_housing.step",
+      "stl_file": "/home/antigravity/rex-forge/projects/rex_5kn/runs/iter_003/cad/stl/outer_housing.stl",
+      "glb_file": "/home/antigravity/rex-forge/projects/rex_5kn/runs/iter_003/cad/glb/outer_housing.glb"
+    },
+    {
+      "name": "chamber_liner",
+      "display_name": "Heat-Sink Liner (C11000 ETP Copper)",
+      "material": "C11000_Cu",
+      "valid": true,
+      "volume_mm3": 1013845.28,
+      "mass_kg": 9.064,
+      "color": "#b87333",
+      "explode_x_mm": 20.0,
+      "bbox_mm": [
+        [
+          0.0,
+          -62.05,
+          -62.03
+        ],
+        [
+          218.44,
+          62.05,
+          62.03
+        ]
+      ],
+      "step_file": "/home/antigravity/rex-forge/projects/rex_5kn/runs/iter_003/cad/step/chamber_liner.step",
+      "stl_file": "/home/antigravity/rex-forge/projects/rex_5kn/runs/iter_003/cad/stl/chamber_liner.stl",
+      "glb_file": "/home/antigravity/rex-forge/projects/rex_5kn/runs/iter_003/cad/glb/chamber_liner.glb"
+    },
+    {
+      "name": "thrust_mount_flange",
+      "display_name": "Thrust Mount Flange (6061-T6)",
+      "material": "6061_T6_Al",
+      "valid": true,
+      "volume_mm3": 126707.32,
+      "mass_kg": 0.342,
+      "color": "#3b82f6",
+      "explode_x_mm": -55.0,
+      "bbox_mm": [
+        [
+          -5.65,
+          -105.97,
+          -130.0
+        ],
+        [
+          -0.15,
+          105.97,
+          130.0
+        ]
+      ],
+      "step_file": "/home/antigravity/rex-forge/projects/rex_5kn/runs/iter_003/cad/step/thrust_mount_flange.step",
+      "stl_file": "/home/antigravity/rex-forge/projects/rex_5kn/runs/iter_003/cad/stl/thrust_mount_flange.stl",
+      "glb_file": "/home/antigravity/rex-forge/projects/rex_5kn/runs/iter_003/cad/glb/thrust_mount_flange.glb"
+    },
+    {
+      "name": "injector_plate",
+      "display_name": "7-Element Injector Manifold Plate",
+      "material": "6061_T6_Al",
+      "valid": true,
+      "volume_mm3": 809480.19,
+      "mass_kg": 2.186,
+      "color": "#d4dce4",
+      "explode_x_mm": -125.0,
+      "bbox_mm": [
+        [
+          -27.8,
+          -106.0,
+          -105.97
+        ],
+        [
+          -0.15,
+          106.0,
+          105.97
+        ]
+      ],
+      "step_file": "/home/antigravity/rex-forge/projects/rex_5kn/runs/iter_003/cad/step/injector_plate.step",
+      "stl_file": "/home/antigravity/rex-forge/projects/rex_5kn/runs/iter_003/cad/stl/injector_plate.stl",
+      "glb_file": "/home/antigravity/rex-forge/projects/rex_5kn/runs/iter_003/cad/glb/injector_plate.glb"
+    },
+    {
+      "name": "coaxial_elements",
+      "display_name": "7x Coaxial Injector Posts (Brass)",
+      "material": "C36000_Brass",
+      "valid": true,
+      "volume_mm3": 3953.46,
+      "mass_kg": 0.034,
+      "color": "#d9a441",
+      "explode_x_mm": -185.0,
+      "bbox_mm": [
+        [
+          -35.6,
+          -27.05,
+          -23.83
+        ],
+        [
+          -0.35,
+          27.05,
+          23.83
+        ]
+      ],
+      "step_file": "/home/antigravity/rex-forge/projects/rex_5kn/runs/iter_003/cad/step/coaxial_elements.step",
+      "stl_file": "/home/antigravity/rex-forge/projects/rex_5kn/runs/iter_003/cad/stl/coaxial_elements.stl",
+      "glb_file": "/home/antigravity/rex-forge/projects/rex_5kn/runs/iter_003/cad/glb/coaxial_elements.glb"
+    },
+    {
+      "name": "oxidizer_dome",
+      "display_name": "Oxidizer Manifold Dome Cap",
+      "material": "6061_T6_Al",
+      "valid": true,
+      "volume_mm3": 293180.57,
+      "mass_kg": 0.792,
+      "color": "#bcc6d0",
+      "explode_x_mm": -245.0,
+      "bbox_mm": [
+        [
+          -80.95,
+          -106.0,
+          -105.97
+        ],
+        [
+          -27.95,
+          106.0,
+          105.97
+        ]
+      ],
+      "step_file": "/home/antigravity/rex-forge/projects/rex_5kn/runs/iter_003/cad/step/oxidizer_dome.step",
+      "stl_file": "/home/antigravity/rex-forge/projects/rex_5kn/runs/iter_003/cad/stl/oxidizer_dome.stl",
+      "glb_file": "/home/antigravity/rex-forge/projects/rex_5kn/runs/iter_003/cad/glb/oxidizer_dome.glb"
+    },
+    {
+      "name": "fasteners_and_seals",
+      "display_name": "Fasteners & Copper Seals (COTS)",
+      "material": "304_SS",
+      "valid": true,
+      "volume_mm3": 25073.91,
+      "mass_kg": 0.197,
+      "color": "#475569",
+      "explode_x_mm": -310.0,
+      "bbox_mm": [
+        [
+          -39.1,
+          -103.25,
+          -98.45
+        ],
+        [
+          23.3,
+          103.25,
+          98.45
+        ]
+      ],
+      "step_file": "/home/antigravity/rex-forge/projects/rex_5kn/runs/iter_003/cad/step/fasteners_and_seals.step",
+      "stl_file": "/home/antigravity/rex-forge/projects/rex_5kn/runs/iter_003/cad/stl/fasteners_and_seals.stl",
+      "glb_file": "/home/antigravity/rex-forge/projects/rex_5kn/runs/iter_003/cad/glb/fasteners_and_seals.glb"
+    }
+  ],
+  "vv_measurements": {
+    "VV-08": true,
+    "VV-09": 0.0,
+    "VV-10": true,
+    "VV-11": true,
+    "VV-12": 17.091,
+    "VV-13": true
+  }
+}

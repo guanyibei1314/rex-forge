@@ -1,0 +1,164 @@
+{
+  "all_dfm_passed": true,
+  "passed_count": 10,
+  "total_checks": 10,
+  "checks": [
+    {
+      "code": "DFM-01",
+      "name": "Minimum Structural Wall Thickness (3-Axis CNC/Lathe)",
+      "passed": true,
+      "value": "4.05 mm",
+      "requirement": ">= 4.0 mm to prevent chatter & distortion during turning",
+      "recommendation": ""
+    },
+    {
+      "code": "DFM-02",
+      "name": "Standard COTS Metric Socket-Head Bolt Size",
+      "passed": true,
+      "value": "M6",
+      "requirement": "Must be standard ISO 4762 M6/M8/M10/M12/M14/M16",
+      "recommendation": ""
+    },
+    {
+      "code": "DFM-03",
+      "name": "Bolt Socket Wrench Clearance to Housing OD",
+      "passed": true,
+      "value": "11.30 mm",
+      "requirement": ">= 2.0 mm clearance between wrench OD and chamber barrel",
+      "recommendation": ""
+    },
+    {
+      "code": "DFM-04",
+      "name": "Flange Bolt Edge Distance",
+      "passed": true,
+      "value": "8.00 mm (min 7.5 mm)",
+      "requirement": ">= 1.25 x bolt diameter",
+      "recommendation": ""
+    },
+    {
+      "code": "DFM-05",
+      "name": "Bolt Circumferential Pitch Clearance",
+      "passed": true,
+      "value": "61.6 mm (min 15.0 mm)",
+      "requirement": ">= 2.5 x bolt diameter",
+      "recommendation": ""
+    },
+    {
+      "code": "DFM-06",
+      "name": "Coaxial Post Gun-Drill / Deep-Hole L/D Ratio",
+      "passed": true,
+      "value": "L/D = 6.8, ID = 4.10 mm",
+      "requirement": "L/D <= 12.0 and ID >= 2.2 mm for standard lathe drilling without gun-drill",
+      "recommendation": ""
+    },
+    {
+      "code": "DFM-07",
+      "name": "Coaxial Post Wall & Fuel Annulus Tolerance",
+      "passed": true,
+      "value": "wall=1.00 mm, gap=0.55 mm",
+      "requirement": "post wall >= 0.8 mm, annulus gap >= 0.35 mm for standard +/-0.05 mm CNC",
+      "recommendation": ""
+    },
+    {
+      "code": "DFM-08",
+      "name": "Injector Bore Ligament Thickness",
+      "passed": true,
+      "value": "16.80 mm",
+      "requirement": ">= 3.0 mm solid web between injector ports & chamber wall",
+      "recommendation": ""
+    },
+    {
+      "code": "DFM-09",
+      "name": "Nozzle Internal Boring Bar Access (Zero Undercuts)",
+      "passed": true,
+      "value": "conv=50.0\u00b0, div=20.0\u00b0",
+      "requirement": "Standard boring bar angles (conv 20-50\u00b0, div 10-20\u00b0), 100% 3-axis/lathe turnable",
+      "recommendation": ""
+    },
+    {
+      "code": "DFM-10",
+      "name": "Assembly Fit & Zero Solid Interference",
+      "passed": true,
+      "value": "0.000 mm^3",
+      "requirement": "<= 0.5 mm^3",
+      "recommendation": ""
+    }
+  ],
+  "bom": [
+    {
+      "part": "Outer Chamber-Nozzle Housing",
+      "material": "6061-T6 Aluminum",
+      "finished_mass_kg": 4.478,
+      "billet_mass_kg": 23.45,
+      "material_cost_usd": 199.29,
+      "machining_hours": 4.2,
+      "machining_cost_usd": 357.0,
+      "subtotal_usd": 556.29
+    },
+    {
+      "part": "Heat-Sink Liner (C11000 ETP Copper)",
+      "material": "C11000 ETP Copper",
+      "finished_mass_kg": 9.064,
+      "billet_mass_kg": 27.99,
+      "material_cost_usd": 517.82,
+      "machining_hours": 4.8,
+      "machining_cost_usd": 408.0,
+      "subtotal_usd": 925.82
+    },
+    {
+      "part": "Thrust Mount Flange (6061-T6)",
+      "material": "6061-T6 Aluminum",
+      "finished_mass_kg": 0.342,
+      "billet_mass_kg": 3.18,
+      "material_cost_usd": 27.06,
+      "machining_hours": 1.6,
+      "machining_cost_usd": 136.0,
+      "subtotal_usd": 163.06
+    },
+    {
+      "part": "7-Element Injector Manifold Plate",
+      "material": "6061-T6 Aluminum",
+      "finished_mass_kg": 2.186,
+      "billet_mass_kg": 3.86,
+      "material_cost_usd": 32.85,
+      "machining_hours": 3.4,
+      "machining_cost_usd": 289.0,
+      "subtotal_usd": 321.85
+    },
+    {
+      "part": "7x Coaxial Injector Posts (Brass)",
+      "material": "C36000 Free-Machining Brass",
+      "finished_mass_kg": 0.034,
+      "billet_mass_kg": 1.16,
+      "material_cost_usd": 16.31,
+      "machining_hours": 1.76,
+      "machining_cost_usd": 149.6,
+      "subtotal_usd": 165.91
+    },
+    {
+      "part": "Oxidizer Manifold Dome Cap",
+      "material": "6061-T6 Aluminum",
+      "finished_mass_kg": 0.792,
+      "billet_mass_kg": 6.47,
+      "material_cost_usd": 54.96,
+      "machining_hours": 2.8,
+      "machining_cost_usd": 238.0,
+      "subtotal_usd": 292.96
+    },
+    {
+      "part": "Fasteners & Copper Seals (COTS)",
+      "material": "ISO 4762 Gr 12.9 + Cu/Viton",
+      "finished_mass_kg": 0.197,
+      "billet_mass_kg": 0.0,
+      "material_cost_usd": 58.0,
+      "machining_hours": 0.0,
+      "machining_cost_usd": 0.0,
+      "subtotal_usd": 58.0
+    }
+  ],
+  "total_bom_cost_usd": 2483.88,
+  "vv_measurements": {
+    "VV-30": true,
+    "VV-31": 2483.88
+  }
+}

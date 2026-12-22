@@ -1,0 +1,26 @@
+# Python & Virtualenv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Node / Frontend build artifacts
+web/node_modules/
+web/dist/
+
+# Raw bulky OpenFOAM / CalculiX intermediate solver meshes & logs (reproducible via CLI)
+projects/*/runs/*/cfd_nozzle/case/
+projects/*/runs/*/cfd_injector/case/
+projects/*/runs/*/cfd_*/*.log
+projects/*/runs/*/cfd_*/_render_inj.py
+projects/*/runs/*/renders/_render_cad.py
+projects/*/runs/*/fea/*.frd
+projects/*/runs/*/fea/*.dat
+projects/*/runs/*/fea/*.cvg
+projects/*/runs/*/fea/*.sta
+projects/*/runs/*/fea/*.msh
+projects/*/runs/*/fea/*.geo
+projects/*/runs/*/fea/*.inp
+projects/*/runs/*/fea/*.log
+projects/*/runs/*/fea/*.12d
