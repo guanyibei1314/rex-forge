@@ -15,6 +15,7 @@ projects/*/runs/*/cfd_injector/case/
 projects/*/runs/*/cfd_*/*.log
 projects/*/runs/*/cfd_*/_render_inj.py
 projects/*/runs/*/renders/_render_cad.py
+projects/*/runs/*/renders/_render_astra.py
 projects/*/runs/*/fea/*.frd
 projects/*/runs/*/fea/*.dat
 projects/*/runs/*/fea/*.cvg

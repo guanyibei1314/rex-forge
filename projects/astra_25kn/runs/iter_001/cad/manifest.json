@@ -1,0 +1,121 @@
+{
+  "cad_hash": "a71135a50a2fcefc",
+  "all_solids_valid": true,
+  "total_mass_kg": 23.83,
+  "total_length_mm": 623.2,
+  "exit_diameter_mm": 235.4,
+  "total_interference_mm3": 0.0,
+  "assembly_glb": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/glb/assembly.glb",
+  "parts": [
+    {
+      "name": "regen_liner",
+      "display_name": "CuCrZr Regen-Cooled Liner",
+      "material": "CuCrZr",
+      "valid": true,
+      "volume_mm3": 616931.9,
+      "mass_kg": 5.491,
+      "color": "#c97a3e",
+      "explode_x_mm": 75.0,
+      "step_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/step/regen_liner.step",
+      "stl_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/stl/regen_liner.stl",
+      "glb_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/glb/regen_liner.glb"
+    },
+    {
+      "name": "structural_jacket",
+      "display_name": "Inconel 718 Structural Jacket",
+      "material": "Inconel_718",
+      "valid": true,
+      "volume_mm3": 763501.2,
+      "mass_kg": 6.253,
+      "color": "#64748b",
+      "explode_x_mm": 175.0,
+      "step_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/step/structural_jacket.step",
+      "stl_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/stl/structural_jacket.stl",
+      "glb_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/glb/structural_jacket.glb"
+    },
+    {
+      "name": "nozzle_extension",
+      "display_name": "Rao 80% Bell Nozzle Extension",
+      "material": "Inconel_718",
+      "valid": true,
+      "volume_mm3": 334840.4,
+      "mass_kg": 2.742,
+      "color": "#475569",
+      "explode_x_mm": 275.0,
+      "step_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/step/nozzle_extension.step",
+      "stl_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/stl/nozzle_extension.stl",
+      "glb_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/glb/nozzle_extension.glb"
+    },
+    {
+      "name": "injector_head",
+      "display_name": "37-Element Coaxial Injector & LOX Dome",
+      "material": "Inconel_718",
+      "valid": true,
+      "volume_mm3": 888750.6,
+      "mass_kg": 7.279,
+      "color": "#cbd5e1",
+      "explode_x_mm": -85.0,
+      "step_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/step/injector_head.step",
+      "stl_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/stl/injector_head.stl",
+      "glb_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/glb/injector_head.glb"
+    },
+    {
+      "name": "lox_turbopump",
+      "display_name": "LOX Centrifugal Turbopump",
+      "material": "Monel_Inconel",
+      "valid": true,
+      "volume_mm3": 251327.4,
+      "mass_kg": 0.453,
+      "color": "#38bdf8",
+      "explode_x_mm": -40.0,
+      "step_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/step/lox_turbopump.step",
+      "stl_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/stl/lox_turbopump.stl",
+      "glb_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/glb/lox_turbopump.glb"
+    },
+    {
+      "name": "ch4_turbopump_turbine",
+      "display_name": "CH4 Expander Turbine & Pump",
+      "material": "Inconel_718",
+      "valid": true,
+      "volume_mm3": 373749.0,
+      "mass_kg": 0.735,
+      "color": "#eab308",
+      "explode_x_mm": -40.0,
+      "step_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/step/ch4_turbopump_turbine.step",
+      "stl_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/stl/ch4_turbopump_turbine.stl",
+      "glb_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/glb/ch4_turbopump_turbine.glb"
+    },
+    {
+      "name": "feed_ducting",
+      "display_name": "Expander Cycle Transfer Ducting",
+      "material": "321_SS",
+      "valid": true,
+      "volume_mm3": 217315.8,
+      "mass_kg": 0.275,
+      "color": "#94a3b8",
+      "explode_x_mm": -140.0,
+      "step_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/step/feed_ducting.step",
+      "stl_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/stl/feed_ducting.stl",
+      "glb_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/glb/feed_ducting.glb"
+    },
+    {
+      "name": "gimbal_mount",
+      "display_name": "TVC Gimbal Thrust Yoke",
+      "material": "Ti_6Al_4V",
+      "valid": true,
+      "volume_mm3": 249201.3,
+      "mass_kg": 0.607,
+      "color": "#334155",
+      "explode_x_mm": -205.0,
+      "step_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/step/gimbal_mount.step",
+      "stl_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/stl/gimbal_mount.stl",
+      "glb_file": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cad/glb/gimbal_mount.glb"
+    }
+  ],
+  "vv_measurements": {
+    "AV-14": true,
+    "AV-15": 0.0,
+    "AV-16": 23.83,
+    "AV-17": true
+  }
+}

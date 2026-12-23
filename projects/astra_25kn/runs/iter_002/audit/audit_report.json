@@ -1,0 +1,52 @@
+{
+  "all_passed": true,
+  "passed_count": 7,
+  "total_checks": 7,
+  "checks": [
+    {
+      "code": "AST-01",
+      "name": "CuCrZr Hot Wall Thickness (>= 0.8 mm)",
+      "passed": true,
+      "value": "0.95 mm"
+    },
+    {
+      "code": "AST-02",
+      "name": "Throat Channel Width (>= 0.70 mm)",
+      "passed": true,
+      "value": "0.97 mm"
+    },
+    {
+      "code": "AST-03",
+      "name": "Throat Channel Aspect Ratio (<= 5.0)",
+      "passed": true,
+      "value": "1.19"
+    },
+    {
+      "code": "AST-04",
+      "name": "Throat Rib Width (>= 0.80 mm)",
+      "passed": true,
+      "value": "0.90 mm"
+    },
+    {
+      "code": "AST-05",
+      "name": "Inconel 718 Jacket Wall (>= 3.0 mm)",
+      "passed": true,
+      "value": "4.50 mm"
+    },
+    {
+      "code": "AST-06",
+      "name": "Supercritical Margin (P_turb_in > 4.6 MPa CH4 Pc)",
+      "passed": true,
+      "value": "11.16 MPa"
+    },
+    {
+      "code": "AST-07",
+      "name": "Rao 80% Bell Angle Progression (theta_n > theta_e)",
+      "passed": true,
+      "value": "28.0\u00b0 -> 8.0\u00b0"
+    }
+  ],
+  "vv_measurements": {
+    "AV-27": true
+  }
+}

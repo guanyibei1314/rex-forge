@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Astra-25 — 25 kN 液氧/液甲烷闭式膨胀循环 3D CAD 与多物理场仿真浏览器</title>
+<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>
+  :root {
+    --background: #0b1120;
+    --card: #111827;
+    --card-2: #1e293b;
+    --foreground: #f1f5f9;
+    --muted-foreground: #94a3b8;
+    --border: rgba(148, 163, 184, 0.22);
+    --primary: #38bdf8;
+    --accent: #f59e0b;
+    --success: #10b981;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    margin: 0;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .subpanel {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    color: var(--muted-foreground);
+    background: transparent;
+    transition: all 0.15s ease;
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #0b1120;
+    border-color: var(--primary);
+    font-weight: 600;
+  }
+  .pill {
+    border: 1px solid var(--border);
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .pill.active {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: var(--primary);
+    color: var(--primary);
+    font-weight: 600;
+  }
+  canvas { display: block; touch-action: none; }
+</style>
+</head>
+<body class="min-h-screen p-4 md:p-6">
+<div class="max-w-7xl mx-auto space-y-5">
+
+  <!-- Header -->
+  <header class="panel p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+    <div>
+      <div class="flex flex-wrap items-center gap-2 mb-1.5">
+        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">CDR 虚拟仿真冻结</span>
+        <span class="px-2.5 py-0.5 text-xs font-mono rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">CAD Hash: 3a2b918118024880</span>
+        <span class="px-2.5 py-0.5 text-xs rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">学术理论仿真模型</span>
+      </div>
+      <h1 class="text-2xl font-bold tracking-tight">Astra-25 — 25 kN LOX / LCH₄ 闭式膨胀循环发动机</h1>
+      <p class="text-sm mt-1" style="color:var(--muted-foreground)">
+        Rao 80% 抛物线钟形喷管 · 108 通道 CuCrZr/Inconel 718 逆流再生冷却 · OpenFOAM 1912 + CalculiX 2.21 · 五智能体自主收敛（28/28 V&amp;V）
+      </p>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
+      <div class="subpanel px-3 py-2 text-center">
+        <div class="text-xs" style="color:var(--muted-foreground)">CFD 海平面推力</div>
+        <div class="text-lg font-bold text-sky-400">25.31 kN</div>
+      </div>
+      <div class="subpanel px-3 py-2 text-center">
+        <div class="text-xs" style="color:var(--muted-foreground)">海平面比冲 Isp</div>
+        <div class="text-lg font-bold text-emerald-400">295.9 s</div>
+      </div>
+      <div class="subpanel px-3 py-2 text-center">
+        <div class="text-xs" style="color:var(--muted-foreground)">涡轮/泵功率裕度</div>
+        <div class="text-lg font-bold text-amber-400">1.43×</div>
+      </div>
+      <div class="subpanel px-3 py-2 text-center">
+        <div class="text-xs" style="color:var(--muted-foreground)">稳态热壁峰温</div>
+        <div class="text-lg font-bold text-emerald-400">642.1 K</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="flex flex-wrap gap-2">
+    <button class="tab-btn active px-4 py-2 rounded-lg text-sm" data-tab="cad">🧊 3D 虚拟装配体（8 部件）</button>
+    <button class="tab-btn px-4 py-2 rounded-lg text-sm" data-tab="cycle">⚡ 闭式膨胀循环功率图谱</button>
+    <button class="tab-btn px-4 py-2 rounded-lg text-sm" data-tab="physics">🔥 CFD 马赫数 &amp; 再生冷却曲线</button>
+    <button class="tab-btn px-4 py-2 rounded-lg text-sm" data-tab="vv">✅ 28/28 V&amp;V 矩阵与迭代收敛</button>
+  </nav>
+
+  <!-- TAB 1: 3D CAD VIEWER -->
+  <section id="tab-cad" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <div class="panel lg:col-span-8 p-4 flex flex-col">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="text-sm font-semibold">交互式 3D 实时渲染器（左键拖拽 360° 旋转 · 滚轮缩放）</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button id="btn-iso" class="pill active px-2.5 py-1 rounded text-xs">等轴测</button>
+          <button id="btn-cut" class="pill px-2.5 py-1 rounded text-xs">1/2 半剖</button>
+          <button id="btn-exp" class="pill px-2.5 py-1 rounded text-xs">爆炸拆解</button>
+          <button id="btn-head" class="pill px-2.5 py-1 rounded text-xs">动力头特写</button>
+        </div>
+      </div>
+      <div class="relative rounded-xl overflow-hidden border" style="border-color:var(--border); height: 470px;">
+        <canvas id="cadCanvas" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+        <div id="partBadge" class="absolute bottom-3 left-3 px-3 py-1.5 rounded-lg text-xs backdrop-blur-md" style="background:rgba(15,23,42,0.82);border:1px solid var(--border);">
+          总长 540.7 mm · 出口外径 189.3 mm · 干重 25.94 kg · 布尔干涉 0.0 mm³
+        </div>
+      </div>
+      <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+        <div class="subpanel px-3 py-2 flex items-center gap-3">
+          <label for="explodeSlider" class="text-xs whitespace-nowrap" style="color:var(--muted-foreground)">爆炸展开度</label>
+          <input id="explodeSlider" type="range" min="0" max="100" value="0" class="w-full accent-sky-400" />
+          <span id="explodeVal" class="text-xs font-mono w-10 text-right">0%</span>
+        </div>
+        <div class="subpanel px-3 py-2 flex items-center justify-between gap-3">
+          <label class="text-xs flex items-center gap-2 cursor-pointer">
+            <input id="cutawayToggle" type="checkbox" class="accent-sky-400" />
+            <span>启用 1/2 轴向半剖（观察 CuCrZr 内衬与通道环腔）</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel lg:col-span-4 p-4 flex flex-col justify-between gap-3">
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-semibold">8 部件清单与显隐控制</h2>
+          <span class="text-xs font-mono text-emerald-400">总干重 25.94 kg</span>
+        </div>
+        <div id="partsList" class="space-y-1.5"></div>
+      </div>
+      <div class="subpanel p-3 text-xs space-y-1.5" style="color:var(--muted-foreground)">
+        <div class="font-semibold text-sky-400">CAD 几何验证摘要（Iter 2 CDR）</div>
+        <div class="flex justify-between"><span>推重比（海平面 25.3 kN）</span><span class="font-mono text-emerald-400">99.5 : 1</span></div>
+        <div class="flex justify-between"><span>Rao 80% 钟形喷管扩张比</span><span class="font-mono">ε = 9.6 (28° → 8°)</span></div>
+        <div class="flex justify-between"><span>再生冷却槽道（喉部）</span><span class="font-mono">108 × 0.966 × 1.15 mm</span></div>
+        <div class="flex justify-between"><span>CuCrZr 热壁 / Inconel 外套</span><span class="font-mono">0.95 mm / 4.50 mm</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: CLOSED EXPANDER CYCLE DIAGRAM -->
+  <section id="tab-cycle" class="hidden space-y-4">
+    <div class="panel p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base font-semibold">闭式膨胀循环（Closed Expander Cycle）压力级联与轴功率闭合流图</h2>
+          <p class="text-xs mt-0.5" style="color:var(--muted-foreground)">全部液甲烷经泵增压至超临界态 → 逆流吸收 2.262 MW 推力室废热 → 驱动 210.51 kW 膨胀涡轮 → 全流量注入燃烧室</p>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+          功率闭合裕度 = 210.51 / 147.17 = 1.430×（+43% 冗余）
+        </span>
+      </div>
+      <div class="overflow-x-auto">
+        <svg viewBox="0 0 1040 360" class="w-full min-w-[760px]" style="height:auto;">
+          <defs>
+            <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+            </marker>
+            <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+            </marker>
+            <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" />
+            </marker>
+            <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+            </marker>
+          </defs>
+          <!-- Fuel Path (LCH4) -->
+          <rect x="20" y="36" width="155" height="72" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="97" y="60" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700">LCH₄ 燃料泵</text>
+          <text x="97" y="79" text-anchor="middle" fill="#e2e8f0" font-size="11">0.35 → 13.39 MPa</text>
+          <text x="97" y="96" text-anchor="middle" fill="#94a3b8" font-size="10.5">2.078 kg/s · 耗功 94.44 kW</text>
+
+          <path d="M 175 72 L 240 72" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrCyan)"/>
+
+          <rect x="246" y="28" width="220" height="88" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8"/>
+          <text x="356" y="52" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">108 通道 CuCrZr 逆流再生冷却</text>
+          <text x="356" y="72" text-anchor="middle" fill="#e2e8f0" font-size="11">115 K → 405.1 K（超临界吸热 2.262 MW）</text>
+          <text x="356" y="90" text-anchor="middle" fill="#94a3b8" font-size="10.5">ΔP = 1.879 MPa · 喉部流速 85.4 m/s</text>
+          <text x="356" y="106" text-anchor="middle" fill="#10b981" font-size="10.5">Twg 峰温 642.1 K · 外套 534.8 K</text>
+
+          <path d="M 466 72 L 534 72" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arrAmber)"/>
+
+          <rect x="540" y="32" width="190" height="80" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+          <text x="635" y="56" text-anchor="middle" fill="#34d399" font-size="12.5" font-weight="700">超临界甲烷膨胀涡轮</text>
+          <text x="635" y="75" text-anchor="middle" fill="#e2e8f0" font-size="11">11.16 MPa → πt=1.72 → 6.49 MPa</text>
+          <text x="635" y="94" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">输出轴功 +210.51 kW (η=76%)</text>
+
+          <!-- Mechanical Shaft Feedback -->
+          <path d="M 635 112 L 635 162 L 97 162 L 97 114" fill="none" stroke="#10b981" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arrGreen)"/>
+          <path d="M 97 162 L 97 224" fill="none" stroke="#10b981" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arrGreen)"/>
+          <rect x="265" y="147" width="235" height="28" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+          <text x="382" y="165" text-anchor="middle" fill="#a7f3d0" font-size="11" font-weight="600">机械传动轴：驱动两泵需 147.17 kW（裕度 1.43×）</text>
+
+          <!-- LOX Pump -->
+          <rect x="20" y="230" width="175" height="76" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="107" y="255" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700">LOX 液氧离心泵</text>
+          <text x="107" y="274" text-anchor="middle" fill="#e2e8f0" font-size="11">0.35 → 6.93 MPa</text>
+          <text x="107" y="292" text-anchor="middle" fill="#94a3b8" font-size="10.5">6.400 kg/s · 耗功 52.73 kW</text>
+
+          <!-- Feeds to Main Chamber -->
+          <path d="M 730 72 L 800 72 L 800 142" fill="none" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arrAmber)"/>
+          <path d="M 195 268 L 800 268 L 800 236" fill="none" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrCyan)"/>
+
+          <!-- Main Chamber & Rao Nozzle -->
+          <rect x="742" y="148" width="276" height="84" rx="12" fill="#1e293b" stroke="#f43f5e" stroke-width="2"/>
+          <text x="880" y="172" text-anchor="middle" fill="#fb7185" font-size="12.5" font-weight="700">主燃烧室 &amp; Rao 80% 钟形喷管</text>
+          <text x="880" y="192" text-anchor="middle" fill="#e2e8f0" font-size="11">Pc = 5.50 MPa · O/F = 3.08 · Tc = 3237 K</text>
+          <text x="880" y="210" text-anchor="middle" fill="#fbbf24" font-size="11.5" font-weight="700">F = 25.31 kN (CFD) · Me = 3.15 · Isp = 295.9 s</text>
+
+          <!-- Exhaust arrow -->
+          <text x="880" y="256" text-anchor="middle" fill="#94a3b8" font-size="10.5">无燃气排空损失（100% 推进剂全流量参与燃烧）</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="panel p-4 space-y-2 text-sm">
+        <div class="font-semibold text-sky-400">压力级联校验（超临界安全区）</div>
+        <div class="flex justify-between text-xs"><span style="color:var(--muted-foreground)">燃料泵出口压力</span><span class="font-mono">13.392 MPa</span></div>
+        <div class="flex justify-between text-xs"><span style="color:var(--muted-foreground)">再生通道压降 ΔP</span><span class="font-mono">-1.879 MPa</span></div>
+        <div class="flex justify-between text-xs"><span style="color:var(--muted-foreground)">涡轮入口静压（> 4.6 MPa 临界）</span><span class="font-mono text-emerald-400">11.163 MPa</span></div>
+        <div class="flex justify-between text-xs"><span style="color:var(--muted-foreground)">主燃烧室静压 Pc</span><span class="font-mono">5.500 MPa</span></div>
+      </div>
+      <div class="panel p-4 space-y-2 text-sm">
+        <div class="font-semibold text-emerald-400">轴功率收支明细</div>
+        <div class="flex justify-between text-xs"><span style="color:var(--muted-foreground)">超临界 CH₄ 涡轮发电功率</span><span class="font-mono text-emerald-400">+210.51 kW</span></div>
+        <div class="flex justify-between text-xs"><span style="color:var(--muted-foreground)">LCH₄ 燃料泵轴功（η=68%）</span><span class="font-mono">-94.44 kW</span></div>
+        <div class="flex justify-between text-xs"><span style="color:var(--muted-foreground)">LOX 液氧泵轴功（η=70%）</span><span class="font-mono">-52.73 kW</span></div>
+        <div class="flex justify-between text-xs border-t pt-1.5" style="border-color:var(--border)"><span class="font-semibold">净余量 / 功率裕度</span><span class="font-mono text-amber-400">+63.34 kW (1.430×)</span></div>
+      </div>
+      <div class="panel p-4 space-y-2 text-sm">
+        <div class="font-semibold text-amber-400">CalculiX 稳态热-结构 FEA 指标</div>
+        <div class="flex justify-between text-xs"><span style="color:var(--muted-foreground)">CuCrZr 喉部热壁峰温</span><span class="font-mono text-emerald-400">642.1 K (≤ 850 K)</span></div>
+        <div class="flex justify-between text-xs"><span style="color:var(--muted-foreground)">Inconel 718 外套峰温</span><span class="font-mono text-emerald-400">534.8 K (≤ 650 K)</span></div>
+        <div class="flex justify-between text-xs"><span style="color:var(--muted-foreground)">外套 1.25× MEOP 安全系数</span><span class="font-mono text-sky-400">3.37 (305.4 MPa)</span></div>
+        <div class="flex justify-between text-xs"><span style="color:var(--muted-foreground)">CuCrZr 肋片压差抗弯 FoS</span><span class="font-mono text-sky-400">19.18 (14.9 MPa)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: INTERACTIVE PHYSICS CHARTS -->
+  <section id="tab-physics" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div class="panel p-4">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <h2 class="text-sm font-semibold">1D 逆流再生冷却轴向温度与热流分布（Iter 2 实测）</h2>
+          <p class="text-xs" style="color:var(--muted-foreground)">移动鼠标查看沿推力室轴向 $x = 0\text{–}419.5\text{ mm}$ 的精确冷/热壁温与热流密度</p>
+        </div>
+        <span class="text-xs font-mono text-amber-400">Peak q'' = 45.3 MW/m²</span>
+      </div>
+      <div class="relative">
+        <svg id="thermalChart" viewBox="0 0 600 320" class="w-full"></svg>
+        <div id="thermalTip" class="hidden absolute top-2 right-2 px-3 py-1.5 rounded-lg text-xs font-mono" style="background:rgba(15,23,42,0.92);border:1px solid var(--border);"></div>
+      </div>
+    </div>
+
+    <div class="panel p-4">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <h2 class="text-sm font-semibold">OpenFOAM Rao 80% 钟形喷管与羽流中心线马赫分布</h2>
+          <p class="text-xs" style="color:var(--muted-foreground)">rhoPimpleFoam（5,200 单元 TVD vanLeer）· 出口 $M_e = 3.149$ · 质量守恒误差 1.35%</p>
+        </div>
+        <span class="text-xs font-mono text-sky-400">5 激波马赫峰</span>
+      </div>
+      <div class="relative">
+        <svg id="machChart" viewBox="0 0 600 320" class="w-full"></svg>
+        <div id="machTip" class="hidden absolute top-2 right-2 px-3 py-1.5 rounded-lg text-xs font-mono" style="background:rgba(15,23,42,0.92);border:1px solid var(--border);"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: 28/28 V&V MATRIX & ITERATION DIFF -->
+  <section id="tab-vv" class="hidden space-y-4">
+    <div class="panel p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-sm font-semibold">Astra-25 完整 V&amp;V 验收矩阵（28 / 28 PASS · CDR 冻结）</h2>
+        <div id="domainFilters" class="flex flex-wrap gap-1.5"></div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="border-b" style="border-color:var(--border);color:var(--muted-foreground)">
+              <th class="py-2 px-2">ID</th>
+              <th class="py-2 px-2">检验项</th>
+              <th class="py-2 px-2">领域</th>
+              <th class="py-2 px-2">责任角色</th>
+              <th class="py-2 px-2 text-right">实测值</th>
+              <th class="py-2 px-2">阈值要求</th>
+              <th class="py-2 px-2 text-right">余量</th>
+              <th class="py-2 px-2 text-center">状态</th>
+            </tr>
+          </thead>
+          <tbody id="vvBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel p-4">
+      <h2 class="text-sm font-semibold mb-3">五智能体自主迭代参数对比（Iter 1 幼稚基线 19/28 → Iter 2 CDR 冻结 28/28）</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="border-b" style="border-color:var(--border);color:var(--muted-foreground)">
+              <th class="py-2 px-2">设计参数</th>
+              <th class="py-2 px-2 text-right">Iter 1（CONCEPT）</th>
+              <th class="py-2 px-2 text-right">Iter 2（CDR）</th>
+              <th class="py-2 px-2 text-right">变化量</th>
+            </tr>
+          </thead>
+          <tbody id="diffBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const DATA = {"cad_hash":"3a2b918118024880","gate_stage":"CDR","params_v1":{"pc_mpa":6.8,"of_ratio":3.85,"chamber_inner_diameter_mm":122.0,"chamber_cyl_length_mm":165.0,"throat_diameter_mm":54.0,"expansion_ratio":19.0,"channel_count":48,"hot_wall_thickness_mm":2.4,"channel_height_mm":1.8,"rib_width_throat_mm":1.4,"jacket_thickness_mm":2.5,"turbine_pressure_ratio":1.25,"turbine_efficiency":0.74},"params_v2":{"pc_mpa":5.5,"of_ratio":3.08,"chamber_inner_diameter_mm":160.0,"chamber_cyl_length_mm":136.0,"throat_diameter_mm":61.1,"expansion_ratio":9.6,"channel_count":108,"hot_wall_thickness_mm":0.95,"channel_height_mm":1.15,"rib_width_throat_mm":0.9,"jacket_thickness_mm":4.5,"turbine_pressure_ratio":1.72,"turbine_efficiency":0.76},"cfd":{"thrust_cfd_n":25311.6,"exit_mach_cfd":3.149,"mass_error_pct":1.35,"pe_pa_cfd":1.2524,"mach_diamond_count":5,"x_mm":[5.4,26.5,36.5,55.4,64.4,81.6,97.5,112.5,133.0,145.5,162.7,178.2,196.5,212.5,226.5,234.8,252.0,266.9,283.7,299.3,312.9,327.7,343.7,361.1,375.0,389.9,405.6,423.6,440.0,456.5,473.2,489.8,506.6,515.0,531.9,548.9,566.0,583.2,600.4,609.1,626.4,643.9,661.5,670.3,688.0,705.7,723.6,732.6,750.6,768.7,786.9,796.0,814.3,832.7,842.0,860.5,879.2,888.5,907.3,926.2,935.7,954.7,973.8,983.4,1002.7,1012.4,1031.8,1051.3,1061.1,1080.8,1090.7,1110.5,1130.4,1140.4,1160.4,1170.5,1190.7,1200.9,1221.2,1231.5,1252.0,1262.3,1283.0,1293.4,1314.2,1324.7,1345.7,1356.2,1377.4,1388.0],"mach":[0.092,0.092,0.092,0.092,0.092,0.094,0.096,0.102,0.119,0.136,0.176,0.241,0.374,0.579,0.814,0.964,1.426,1.822,2.196,2.485,2.703,2.908,3.099,3.278,3.407,3.516,3.621,3.704,3.749,3.736,3.703,3.643,3.558,3.505,3.43,3.372,3.355,3.368,3.389,3.397,3.419,3.439,3.459,3.467,3.466,3.452,3.409,3.352,2.968,2.267,1.996,2.013,2.079,2.209,2.279,2.421,2.503,2.524,2.553,2.582,2.604,2.659,2.716,2.744,2.826,2.883,2.985,3.037,3.054,3.082,3.096,3.17,3.309,3.3,3.246,3.183,3.065,3.027,3.083,3.204,3.124,3.002,2.985,3.018,3.14,3.247,3.269,3.2,2.923,2.774],"x_exit_mm":419.5,"diamond_x_mm":[444.8,680.1,1140.3,1237.5,1334.7],"diamond_mach":[3.746,3.466,3.297,3.18,3.267]},"axial":{"x_mm":[0.0,9.714,19.429,29.143,38.857,48.571,58.286,68.0,77.714,87.429,97.143,106.857,116.571,126.286,136.0,138.712,141.383,143.975,146.447,148.764,156.341,163.918,171.495,179.072,186.649,194.226,201.803,205.174,208.72,212.414,216.226,220.129,224.093,228.087,229.225,230.353,231.46,232.534,233.565,242.269,250.967,259.66,268.347,277.029,285.705,294.375,303.04,311.7,320.354,329.003,337.646,346.284,354.916,363.543,372.164,380.78,389.39,397.995,406.595,415.188,419.483],"r_mm":[80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,79.834,79.339,78.522,77.395,75.976,70.67,65.365,60.059,54.754,49.448,44.143,38.837,36.689,34.843,33.314,32.111,31.246,30.724,30.55,30.606,30.772,31.048,31.431,31.916,36.466,40.856,45.087,49.16,53.073,56.826,60.421,63.856,67.133,70.25,73.208,76.006,78.646,81.126,83.448,85.61,87.613,89.456,91.141,92.666,94.032,94.656],"t_wg_k":[646.8,641.3,635.8,630.3,624.8,619.3,613.8,608.4,602.9,597.5,592.1,586.7,580.2,573.0,566.0,564.4,563.4,563.1,563.3,564.2,568.7,574.1,580.7,588.9,598.0,609.2,624.6,632.2,639.0,644.5,648.1,649.4,648.1,644.5,641.9,638.3,633.7,628.2,622.0,574.9,539.2,510.5,490.1,472.7,457.6,444.2,432.3,421.8,412.7,404.1,396.1,388.6,381.6,375.0,368.9,364.2,359.6,355.2,350.9,346.7,344.7],"t_wc_k":[622.4,616.8,611.2,605.6,600.1,594.5,589.0,583.4,577.9,572.4,566.9,561.4,554.8,547.6,540.5,538.8,537.5,536.6,536.2,536.2,536.8,537.6,538.3,539.0,538.5,536.6,534.2,532.6,530.3,527.3,523.6,519.3,514.5,510.0,508.1,506.0,503.7,501.2,498.4,477.6,459.7,443.7,432.8,422.8,413.4,404.6,396.4,389.1,382.5,376.1,369.9,363.9,358.2,352.7,347.6,343.8,339.9,336.1,332.3,328.7,326.8],"t_bulk_k":[405.1,398.5,391.9,385.4,378.8,372.2,365.7,359.1,352.5,346.0,339.4,332.9,326.3,319.9,313.6,311.9,310.1,308.4,306.6,304.9,298.7,292.2,285.5,278.5,271.1,263.5,255.6,252.1,248.5,244.9,241.3,237.7,234.1,230.5,229.5,228.5,227.5,226.5,225.6,218.0,211.2,205.1,199.3,193.7,188.3,183.1,177.9,172.8,167.8,162.9,158.1,153.4,148.7,144.0,139.4,134.9,130.4,125.9,121.5,117.2,115.0],"q_mw_m2":[8.226,8.251,8.277,8.302,8.328,8.353,8.379,8.404,8.43,8.456,8.481,8.507,8.537,8.571,8.604,8.644,8.746,8.912,9.146,9.451,10.739,12.32,14.292,16.799,20.069,24.441,30.451,33.541,36.595,39.452,41.931,43.84,45.01,45.315,45.075,44.564,43.795,42.796,41.602,32.754,26.781,22.501,19.272,16.803,14.87,13.327,12.076,11.043,10.183,9.461,8.852,8.333,7.889,7.508,7.178,6.89,6.641,6.428,6.246,6.091,6.023],"x_throat_mm":228.09,"x_exit_mm":419.48},"parts":[{"name":"regen_liner","display_name":"CuCrZr 再生冷却内衬","material":"CuCrZr","mass_kg":2.527,"color":"#c97a3e","explode_x_mm":75.0},{"name":"structural_jacket","display_name":"Inconel 718 结构外套与集液环","material":"Inconel 718","mass_kg":8.442,"color":"#64748b","explode_x_mm":175.0},{"name":"nozzle_extension","display_name":"Rao 80% 钟形喷管延伸段","material":"Inconel 718","mass_kg":1.873,"color":"#475569","explode_x_mm":275.0},{"name":"injector_head","display_name":"37 单元同轴喷注器与 LOX 穹顶","material":"Inconel 718","mass_kg":11.07,"color":"#cbd5e1","explode_x_mm":-85.0},{"name":"lox_turbopump","display_name":"LOX 液氧离心涡轮泵","material":"Monel/Inconel","mass_kg":0.453,"color":"#38bdf8","explode_x_mm":-40.0},{"name":"ch4_turbopump_turbine","display_name":"超临界 CH₄ 膨胀涡轮与燃料泵","material":"Inconel 718","mass_kg":0.735,"color":"#eab308","explode_x_mm":-40.0},{"name":"feed_ducting","display_name":"膨胀循环输运管路组","material":"321 SS","mass_kg":0.235,"color":"#94a3b8","explode_x_mm":-140.0},{"name":"gimbal_mount","display_name":"TVC 推力矢量万向架支座","material":"Ti-6Al-4V","mass_kg":0.607,"color":"#334155","explode_x_mm":-205.0}],"vv":[{"id":"AV-01","title":"1D 海平面推力定型 (25 kN ± 4%)","domain":"PROPULSION_1D","owner":"andie","val":24602.5,"units":"N","req":">= 24000 and <= 26000 N","margin":2.51,"status":"PASS"},{"id":"AV-02","title":"海平面实际比冲 Isp","domain":"PROPULSION_1D","owner":"andie","val":295.91,"units":"s","req":">= 290 and <= 345 s","margin":2.04,"status":"PASS"},{"id":"AV-03","title":"膨胀循环燃烧室压包络 Pc","domain":"PROPULSION_1D","owner":"andie","val":5.5,"units":"MPa","req":">= 4 and <= 8.5 MPa","margin":35.29,"status":"PASS"},{"id":"AV-04","title":"LOX/LCH4 氧燃比 O/F","domain":"PROPULSION_1D","owner":"andie","val":3.08,"units":"-","req":">= 3 and <= 3.7 -","margin":2.67,"status":"PASS"},{"id":"AV-05","title":"燃烧室特征长度 L*","domain":"PROPULSION_1D","owner":"andie","val":1.242,"units":"m","req":">= 0.95 and <= 2.2 m","margin":30.74,"status":"PASS"},{"id":"AV-06","title":"1D 喷管出口静压比 Pe/Pa","domain":"PROPULSION_1D","owner":"andie","val":0.7768,"units":"-","req":">= 0.55 and <= 1.25 -","margin":37.86,"status":"PASS"},{"id":"AV-07","title":"闭式膨胀涡轮-泵功率平衡裕度","domain":"PROPULSION_1D","owner":"andie","val":1.43,"units":"ratio","req":">= 1.1 and <= 2.5 ratio","margin":30.0,"status":"PASS"},{"id":"AV-08","title":"燃料泵出口压力上限","domain":"PROPULSION_1D","owner":"andie","val":13.392,"units":"MPa","req":">= 7 and <= 22 MPa","margin":39.13,"status":"PASS"},{"id":"AV-09","title":"涡轮入口超临界甲烷温度","domain":"PROPULSION_1D","owner":"andie","val":405.1,"units":"K","req":">= 260 and <= 720 K","margin":43.74,"status":"PASS"},{"id":"AV-10","title":"1D CuCrZr 峰值热壁温","domain":"PROPULSION_1D","owner":"andie","val":649.4,"units":"K","req":">= 350 and <= 850 K","margin":23.6,"status":"PASS"},{"id":"AV-11","title":"再生冷却通道总压降","domain":"PROPULSION_1D","owner":"andie","val":1.879,"units":"MPa","req":">= 0.2 and <= 3.5 MPa","margin":46.31,"status":"PASS"},{"id":"AV-12","title":"喉部冷却剂流速","domain":"PROPULSION_1D","owner":"andie","val":85.41,"units":"m/s","req":">= 15 and <= 95 m/s","margin":10.09,"status":"PASS"},{"id":"AV-13","title":"喉部冷却通道最小宽度","domain":"PROPULSION_1D","owner":"andie","val":0.966,"units":"mm","req":">= 0.7 and <= 5 mm","margin":38.0,"status":"PASS"},{"id":"AV-14","title":"8 部件 B-Rep 水密有效性","domain":"CAD_GEOMETRY","owner":"dave","val":"true","units":"","req":"true","margin":100.0,"status":"PASS"},{"id":"AV-15","title":"主结构布尔干涉体积","domain":"CAD_GEOMETRY","owner":"dave","val":0.0,"units":"mm3","req":">= 0 and <= 1 mm3","margin":100.0,"status":"PASS"},{"id":"AV-16","title":"虚拟发动机估算干重","domain":"CAD_GEOMETRY","owner":"dave","val":25.94,"units":"kg","req":">= 10 and <= 62 kg","margin":58.16,"status":"PASS"},{"id":"AV-17","title":"STEP/STL/GLB 与渲染导出","domain":"CAD_GEOMETRY","owner":"dave","val":"true","units":"","req":"true","margin":100.0,"status":"PASS"},{"id":"AV-18","title":"OpenFOAM 喷管质量守恒误差","domain":"CFD_NOZZLE","owner":"vera","val":1.35,"units":"%","req":">= 0 and <= 6 %","margin":77.5,"status":"PASS"},{"id":"AV-19","title":"OpenFOAM 海平面积分推力","domain":"CFD_NOZZLE","owner":"vera","val":25311.6,"units":"N","req":">= 24000 and <= 26000 N","margin":2.65,"status":"PASS"},{"id":"AV-20","title":"CFD Rao 钟形喷管出口马赫数","domain":"CFD_NOZZLE","owner":"vera","val":3.149,"units":"Mach","req":">= 2.6 and <= 4.5 Mach","margin":21.12,"status":"PASS"},{"id":"AV-21","title":"无喷管内流分离 (Pe/Pa)","domain":"CFD_NOZZLE","owner":"vera","val":1.2524,"units":"Pe/Pa","req":">= 0.48 and <= 1.8 Pe/Pa","margin":30.42,"status":"PASS"},{"id":"AV-22","title":"超声速羽流激波马赫环解析数","domain":"CFD_NOZZLE","owner":"vera","val":5,"units":"cells","req":">= 2 and <= 12 cells","margin":58.33,"status":"PASS"},{"id":"AV-23","title":"CalculiX Inconel 外套 MEOP FoS","domain":"FEA_STRUCTURAL","owner":"vera","val":3.37,"units":"FoS","req":">= 2 and <= 30 FoS","margin":68.5,"status":"PASS"},{"id":"AV-24","title":"CalculiX CuCrZr 肋片应力 FoS","domain":"FEA_STRUCTURAL","owner":"vera","val":19.18,"units":"FoS","req":">= 1.5 and <= 25 FoS","margin":23.28,"status":"PASS"},{"id":"AV-25","title":"CalculiX 稳态喉部热壁峰温","domain":"FEA_THERMAL","owner":"vera","val":642.1,"units":"K","req":">= 350 and <= 850 K","margin":24.46,"status":"PASS"},{"id":"AV-26","title":"CalculiX Inconel 外套峰温","domain":"FEA_THERMAL","owner":"vera","val":534.8,"units":"K","req":">= 120 and <= 650 K","margin":17.72,"status":"PASS"},{"id":"AV-27","title":"冷却通道与结构几何一致性审查","domain":"DFM_COST","owner":"forge","val":"7/7 PASS","units":"","req":"true","margin":100.0,"status":"PASS"},{"id":"AV-28","title":"4 视角 3D 渲染独立视觉核验","domain":"VISUAL_INSPECTION","owner":"forge","val":"PASS","units":"","req":"true","margin":100.0,"status":"PASS"}]};
+
+// --- Tab Navigation ---
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const tab = btn.dataset.tab;
+    ["cad", "cycle", "physics", "vv"].forEach(t => {
+      document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+    });
+    if (tab === "cad") resizeCanvas();
+  });
+});
+
+// --- Build 3D Geometry (Exact Iter 2 Contour + 8 Parts) ---
+const visibleParts = Object.fromEntries(DATA.parts.map(p => [p.name, true]));
+let explodeFrac = 0.0;
+let cutaway = false;
+let yaw = -0.58, pitch = 0.28, zoom = 1.15;
+let dragging = false, lastX = 0, lastY = 0;
+
+function hexToRgb(hex) {
+  const n = parseInt(hex.replace("#", ""), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function makeRevolvedFaces(profile, segs, maxAng, colorHex, partName, explodeX) {
+  const faces = [];
+  const rgb = hexToRgb(colorHex);
+  for (let i = 0; i < profile.length - 1; i++) {
+    const [x0, r0] = profile[i], [x1, r1] = profile[i + 1];
+    for (let s = 0; s < segs; s++) {
+      const a0 = (s / segs) * maxAng;
+      const a1 = ((s + 1) / segs) * maxAng;
+      const p00 = [x0, r0 * Math.cos(a0), r0 * Math.sin(a0)];
+      const p10 = [x1, r1 * Math.cos(a0), r1 * Math.sin(a0)];
+      const p11 = [x1, r1 * Math.cos(a1), r1 * Math.sin(a1)];
+      const p01 = [x0, r0 * Math.cos(a1), r0 * Math.sin(a1)];
+      faces.push({ pts: [p00, p10, p11, p01], rgb, part: partName, ex: explodeX });
+    }
+  }
+  return faces;
+}
+
+function makeCylX(x0, x1, yc, zc, r, segs, colorHex, partName, explodeX) {
+  const faces = [];
+  const rgb = hexToRgb(colorHex);
+  for (let s = 0; s < segs; s++) {
+    const a0 = (s / segs) * Math.PI * 2;
+    const a1 = ((s + 1) / segs) * Math.PI * 2;
+    const y0 = yc + r * Math.cos(a0), z0 = zc + r * Math.sin(a0);
+    const y1 = yc + r * Math.cos(a1), z1 = zc + r * Math.sin(a1);
+    faces.push({ pts: [[x0, y0, z0], [x1, y0, z0], [x1, y1, z1], [x0, y1, z1]], rgb, part: partName, ex: explodeX });
+  }
+  // End caps
+  for (const xe of [x0, x1]) {
+    const cap = [];
+    for (let s = 0; s < segs; s++) {
+      const a = (s / segs) * Math.PI * 2;
+      cap.push([xe, yc + r * Math.cos(a), zc + r * Math.sin(a)]);
+    }
+    faces.push({ pts: cap, rgb, part: partName, ex: explodeX });
+  }
+  return faces;
+}
+
+function buildSceneFaces() {
+  const xs = DATA.axial.x_mm, rs = DATA.axial.r_mm;
+  const xSplit = DATA.axial.x_throat_mm + 0.58 * (DATA.axial.x_exit_mm - DATA.axial.x_throat_mm);
+  const up = [], dn = [];
+  for (let i = 0; i < xs.length; i += 2) {
+    if (xs[i] <= xSplit) up.push([xs[i], rs[i]]);
+    else dn.push([xs[i], rs[i]]);
+  }
+  if (dn.length === 0 || dn[dn.length - 1][0] !== xs[xs.length - 1]) dn.push([xs[xs.length - 1], rs[rs.length - 1]]);
+  const maxAng = cutaway ? Math.PI : Math.PI * 2;
+  const segs = cutaway ? 14 : 24;
+  let all = [];
+
+  if (visibleParts.regen_liner) {
+    const prof = [...up, ...up.slice().reverse().map(([x, r]) => [x, r + 2.1])];
+    all.push(...makeRevolvedFaces(prof, segs, maxAng, "#c97a3e", "regen_liner", 75));
+  }
+  if (visibleParts.structural_jacket) {
+    const prof = up.map(([x, r]) => [x, r + 2.4]).concat(up.slice().reverse().map(([x, r]) => [x, r + 6.9]));
+    all.push(...makeRevolvedFaces(prof, segs, maxAng, "#64748b", "structural_jacket", 175));
+    const ru = 86.9, rl = up[up.length - 1][1] + 6.9, xEnd = up[up.length - 1][0];
+    all.push(...makeRevolvedFaces([[6, ru], [38, ru], [34, ru + 14], [10, ru + 14], [6, ru]], segs, maxAng, "#64748b", "structural_jacket", 175));
+    all.push(...makeRevolvedFaces([[xEnd - 28, rl], [xEnd - 2, rl], [xEnd - 5, rl + 12], [xEnd - 24, rl + 12], [xEnd - 28, rl]], segs, maxAng, "#64748b", "structural_jacket", 175));
+  }
+  if (visibleParts.nozzle_extension) {
+    const prof = dn.concat(dn.slice().reverse().map(([x, r]) => [x, r + 3.2]));
+    all.push(...makeRevolvedFaces(prof, segs, maxAng, "#475569", "nozzle_extension", 275));
+    const re = dn[dn.length - 1][1], xe = dn[dn.length - 1][0];
+    all.push(...makeRevolvedFaces([[xe - 8, re + 3], [xe, re + 3], [xe, re + 10.5], [xe - 8, re + 10.5], [xe - 8, re + 3]], segs, maxAng, "#475569", "nozzle_extension", 275));
+  }
+  if (visibleParts.injector_head) {
+    const rOd = 102.9;
+    const prof = [[-0.3, 14], [-0.3, rOd], [-22.3, rOd], [-32, rOd * 0.86], [-66, 50], [-80, 26], [-80, 14], [-0.3, 14]];
+    all.push(...makeRevolvedFaces(prof, segs, maxAng, "#cbd5e1", "injector_head", -85));
+  }
+  const yTp = 170.9;
+  if (visibleParts.lox_turbopump) {
+    all.push(...makeCylX(17, 53, yTp, 0, 40, 14, "#38bdf8", "lox_turbopump", -40));
+    all.push(...makeCylX(-11, 81, yTp, 0, 20, 12, "#0284c7", "lox_turbopump", -40));
+  }
+  if (visibleParts.ch4_turbopump_turbine) {
+    all.push(...makeCylX(41, 73, -yTp, 0, 42, 14, "#eab308", "ch4_turbopump_turbine", -40));
+    all.push(...makeCylX(-21, 9, -yTp, 0, 38, 14, "#ca8a04", "ch4_turbopump_turbine", -40));
+    all.push(...makeCylX(-29, 81, -yTp, 0, 20, 12, "#a16207", "ch4_turbopump_turbine", -40));
+  }
+  if (visibleParts.feed_ducting) {
+    all.push(...makeCylX(82, 315, -yTp, 0, 12, 10, "#94a3b8", "feed_ducting", -140));
+    all.push(...makeCylX(-74, -13, yTp, 0, 12, 10, "#94a3b8", "feed_ducting", -140));
+  }
+  if (visibleParts.gimbal_mount) {
+    all.push(...makeCylX(-121, -81, 0, 0, 38, 14, "#334155", "gimbal_mount", -205));
+  }
+  return all;
+}
+
+const canvas = document.getElementById("cadCanvas");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+  canvas.height = Math.max(300, Math.floor(rect.height * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  render3D();
+}
+
+function project(pt, w, h, cx, cy) {
+  const [x0, y0, z0] = [pt[0] - 155, pt[1], pt[2]];
+  const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const rx = x0 * cyaw - y0 * syaw;
+  const ry = x0 * syaw + y0 * cyaw;
+  const rz = z0;
+  const fx = rx;
+  const fy = ry * cp - rz * sp;
+  const fz = ry * sp + rz * cp;
+  const fov = 950 * zoom;
+  const dist = 880;
+  const s = fov / Math.max(120, dist + fy);
+  return [cx + fx * s, cy - fz * s, fy];
+}
+
+function render3D() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const w = rect.width, h = rect.height;
+  const bg = getComputedStyle(document.documentElement).getPropertyValue("--background").trim() || "#0b1120";
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, "#131c31");
+  grad.addColorStop(1, bg);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle floor grid
+  ctx.strokeStyle = "rgba(148,163,184,0.08)";
+  ctx.lineWidth = 1;
+  for (let i = -300; i <= 500; i += 80) {
+    const a = project([i, -260, -140], w, h, w * 0.5, h * 0.52);
+    const b = project([i, 260, -140], w, h, w * 0.5, h * 0.52);
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  }
+
+  const faces = buildSceneFaces();
+  const drawList = [];
+  const light = [0.42, -0.58, 0.70];
+  for (const f of faces) {
+    const shifted = f.pts.map(p => [p[0] + f.ex * explodeFrac, p[1], p[2]]);
+    const proj = shifted.map(p => project(p, w, h, w * 0.5, h * 0.52));
+    const depth = proj.reduce((acc, q) => acc + q[2], 0) / proj.length;
+    // Flat face normal in world coords for crisp CAD shading
+    const u = [shifted[1][0] - shifted[0][0], shifted[1][1] - shifted[0][1], shifted[1][2] - shifted[0][2]];
+    const v = [shifted[2][0] - shifted[0][0], shifted[2][1] - shifted[0][1], shifted[2][2] - shifted[0][2]];
+    let nx = u[1] * v[2] - u[2] * v[1];
+    let ny = u[2] * v[0] - u[0] * v[2];
+    let nz = u[0] * v[1] - u[1] * v[0];
+    const len = Math.hypot(nx, ny, nz) || 1;
+    nx /= len; ny /= len; nz /= len;
+    const ndl = Math.abs(nx * light[0] + ny * light[1] + nz * light[2]);
+    const shade = 0.34 + 0.66 * ndl;
+    drawList.push({ proj, depth, rgb: f.rgb, shade });
+  }
+  drawList.sort((a, b) => b.depth - a.depth);
+  for (const d of drawList) {
+    ctx.beginPath();
+    ctx.moveTo(d.proj[0][0], d.proj[0][1]);
+    for (let i = 1; i < d.proj.length; i++) ctx.lineTo(d.proj[i][0], d.proj[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = `rgb(${Math.min(255, Math.round(d.rgb[0] * d.shade))},${Math.min(255, Math.round(d.rgb[1] * d.shade))},${Math.min(255, Math.round(d.rgb[2] * d.shade))})`;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(15,23,42,0.22)";
+    ctx.lineWidth = 0.6;
+    ctx.stroke();
+  }
+}
+
+canvas.addEventListener("pointerdown", e => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointermove", e => {
+  if (!dragging) return;
+  yaw += (e.clientX - lastX) * 0.008;
+  pitch = Math.max(-1.35, Math.min(1.35, pitch + (e.clientY - lastY) * 0.008));
+  lastX = e.clientX; lastY = e.clientY;
+  render3D();
+});
+canvas.addEventListener("pointerup", () => { dragging = false; });
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  zoom = Math.max(0.55, Math.min(2.6, zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+  render3D();
+}, { passive: false });
+
+document.getElementById("explodeSlider").addEventListener("input", e => {
+  explodeFrac = Number(e.target.value) / 100;
+  document.getElementById("explodeVal").textContent = e.target.value + "%";
+  render3D();
+});
+document.getElementById("cutawayToggle").addEventListener("change", e => {
+  cutaway = e.target.checked;
+  render3D();
+});
+function setPreset(y, p, z, ex, cut, btnId) {
+  yaw = y; pitch = p; zoom = z; explodeFrac = ex; cutaway = cut;
+  document.getElementById("explodeSlider").value = Math.round(ex * 100);
+  document.getElementById("explodeVal").textContent = Math.round(ex * 100) + "%";
+  document.getElementById("cutawayToggle").checked = cut;
+  ["btn-iso", "btn-cut", "btn-exp", "btn-head"].forEach(id => document.getElementById(id).classList.toggle("active", id === btnId));
+  render3D();
+}
+document.getElementById("btn-iso").onclick = () => setPreset(-0.58, 0.28, 1.15, 0.0, false, "btn-iso");
+document.getElementById("btn-cut").onclick = () => setPreset(0.0, 0.08, 1.25, 0.0, true, "btn-cut");
+document.getElementById("btn-exp").onclick = () => setPreset(-0.32, 0.22, 0.85, 0.78, false, "btn-exp");
+document.getElementById("btn-head").onclick = () => setPreset(0.75, 0.35, 1.65, 0.0, false, "btn-head");
+
+// Parts List
+const partsEl = document.getElementById("partsList");
+DATA.parts.forEach(p => {
+  const row = document.createElement("label");
+  row.className = "subpanel px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs cursor-pointer hover:border-sky-400/50";
+  row.innerHTML = `<span class="flex items-center gap-2"><input type="checkbox" checked class="accent-sky-400" data-part="${p.name}"/><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${p.color}"></span><span>${p.display_name}</span></span><span class="font-mono" style="color:var(--muted-foreground)">${p.mass_kg.toFixed(2)} kg</span>`;
+  row.querySelector("input").addEventListener("change", e => { visibleParts[p.name] = e.target.checked; render3D(); });
+  partsEl.appendChild(row);
+});
+
+// --- Interactive SVG Charts ---
+function drawThermalChart() {
+  const svg = document.getElementById("thermalChart");
+  const W = 600, H = 320, pad = { l: 50, r: 20, t: 20, b: 36 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const xs = DATA.axial.x_mm, xMax = xs[xs.length - 1];
+  const yMax = 920;
+  const sx = x => pad.l + (x / xMax) * pw;
+  const sy = y => pad.t + ph - (y / yMax) * ph;
+  const pathOf = arr => arr.map((v, i) => `${i === 0 ? "M" : "L"}${sx(xs[i]).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
+
+  let h = `<rect x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}" fill="rgba(15,23,42,0.55)" stroke="rgba(148,163,184,0.2)"/>`;
+  for (let y = 200; y <= 800; y += 200) {
+    h += `<line x1="${pad.l}" y1="${sy(y)}" x2="${W - pad.r}" y2="${sy(y)}" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3 3"/>`;
+    h += `<text x="${pad.l - 6}" y="${sy(y) + 4}" text-anchor="end" fill="#94a3b8" font-size="10">${y}K</text>`;
+  }
+  // 850 K limit line
+  h += `<line x1="${pad.l}" y1="${sy(850)}" x2="${W - pad.r}" y2="${sy(850)}" stroke="#f43f5e" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+  h += `<text x="${W - pad.r - 4}" y="${sy(850) - 5}" text-anchor="end" fill="#fb7185" font-size="10">CuCrZr 极限 850 K</text>`;
+  // Throat marker
+  const xt = sx(DATA.axial.x_throat_mm);
+  h += `<line x1="${xt}" y1="${pad.t}" x2="${xt}" y2="${H - pad.b}" stroke="rgba(250,204,21,0.4)" stroke-dasharray="4 3"/>`;
+  h += `<text x="${xt + 4}" y="${pad.t + 14}" fill="#fbbf24" font-size="10">喉部 x=228mm</text>`;
+
+  h += `<path d="${pathOf(DATA.axial.t_wg_k)}" fill="none" stroke="#f97316" stroke-width="2.4"/>`;
+  h += `<path d="${pathOf(DATA.axial.t_wc_k)}" fill="none" stroke="#eab308" stroke-width="1.8" stroke-dasharray="4 2"/>`;
+  h += `<path d="${pathOf(DATA.axial.t_bulk_k)}" fill="none" stroke="#38bdf8" stroke-width="2.2"/>`;
+  h += `<text x="${W/2}" y="${H - 6}" text-anchor="middle" fill="#94a3b8" font-size="10.5">轴向位置 x [mm]（逆流：超临界 CH₄ 自喷管流入 → x=0 流出入涡轮）</text>`;
+  // Legend
+  h += `<g transform="translate(60, 26)">
+    <line x1="0" y1="0" x2="14" y2="0" stroke="#f97316" stroke-width="2.4"/><text x="18" y="3" fill="#e2e8f0" font-size="10">热壁 Twg</text>
+    <line x1="76" y1="0" x2="90" y2="0" stroke="#eab308" stroke-width="2"/><text x="94" y="3" fill="#e2e8f0" font-size="10">冷壁 Twc</text>
+    <line x1="152" y1="0" x2="166" y2="0" stroke="#38bdf8" stroke-width="2.2"/><text x="170" y="3" fill="#e2e8f0" font-size="10">甲烷温 Tbulk</text>
+  </g>`;
+  h += `<line id="tCross" x1="0" y1="${pad.t}" x2="0" y2="${H - pad.b}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="2 2" opacity="0"/>`;
+  svg.innerHTML = h;
+
+  const tip = document.getElementById("thermalTip");
+  svg.addEventListener("mousemove", e => {
+    const r = svg.getBoundingClientRect();
+    const mx = ((e.clientX - r.left) / r.width) * W;
+    const xVal = Math.max(0, Math.min(xMax, ((mx - pad.l) / pw) * xMax));
+    let idx = 0, best = 1e9;
+    xs.forEach((v, i) => { if (Math.abs(v - xVal) < best) { best = Math.abs(v - xVal); idx = i; } });
+    const cross = document.getElementById("tCross");
+    cross.setAttribute("x1", sx(xs[idx])); cross.setAttribute("x2", sx(xs[idx])); cross.setAttribute("opacity", "0.7");
+    tip.classList.remove("hidden");
+    tip.innerHTML = `x=${xs[idx].toFixed(1)}mm | Twg=${DATA.axial.t_wg_k[idx]}K | Twc=${DATA.axial.t_wc_k[idx]}K | Tbulk=${DATA.axial.t_bulk_k[idx]}K | q''=${DATA.axial.q_mw_m2[idx].toFixed(1)}MW/m²`;
+  });
+  svg.addEventListener("mouseleave", () => { document.getElementById("tCross").setAttribute("opacity", "0"); tip.classList.add("hidden"); });
+}
+
+function drawMachChart() {
+  const svg = document.getElementById("machChart");
+  const W = 600, H = 320, pad = { l: 46, r: 20, t: 20, b: 36 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const xs = DATA.cfd.x_mm, ms = DATA.cfd.mach, xMax = xs[xs.length - 1], yMax = 4.2;
+  const sx = x => pad.l + (x / xMax) * pw;
+  const sy = y => pad.t + ph - (y / yMax) * ph;
+  const path = ms.map((v, i) => `${i === 0 ? "M" : "L"}${sx(xs[i]).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
+
+  let h = `<rect x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}" fill="rgba(15,23,42,0.55)" stroke="rgba(148,163,184,0.2)"/>`;
+  for (let m = 1; m <= 4; m++) {
+    h += `<line x1="${pad.l}" y1="${sy(m)}" x2="${W - pad.r}" y2="${sy(m)}" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3 3"/>`;
+    h += `<text x="${pad.l - 6}" y="${sy(m) + 4}" text-anchor="end" fill="#94a3b8" font-size="10">M${m}</text>`;
+  }
+  const xe = sx(DATA.cfd.x_exit_mm);
+  h += `<line x1="${xe}" y1="${pad.t}" x2="${xe}" y2="${H - pad.b}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 3"/>`;
+  h += `<text x="${xe + 5}" y="${pad.t + 14}" fill="#fbbf24" font-size="10">Rao 出口 x=419.5mm</text>`;
+  h += `<path d="${path}" fill="none" stroke="#38bdf8" stroke-width="2.4"/>`;
+  DATA.cfd.diamond_x_mm.forEach((dx, i) => {
+    h += `<circle cx="${sx(dx)}" cy="${sy(DATA.cfd.diamond_mach[i])}" r="4.2" fill="#f43f5e" stroke="#fff" stroke-width="1"/>`;
+  });
+  h += `<text x="${W/2}" y="${H - 6}" text-anchor="middle" fill="#94a3b8" font-size="10.5">轴向距离 x [mm]（含 1.0 m 超声速羽流膨胀桶与激波马赫盘）</text>`;
+  h += `<line id="mCross" x1="0" y1="${pad.t}" x2="0" y2="${H - pad.b}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="2 2" opacity="0"/>`;
+  svg.innerHTML = h;
+
+  const tip = document.getElementById("machTip");
+  svg.addEventListener("mousemove", e => {
+    const r = svg.getBoundingClientRect();
+    const mx = ((e.clientX - r.left) / r.width) * W;
+    const xVal = Math.max(0, Math.min(xMax, ((mx - pad.l) / pw) * xMax));
+    let idx = 0, best = 1e9;
+    xs.forEach((v, i) => { if (Math.abs(v - xVal) < best) { best = Math.abs(v - xVal); idx = i; } });
+    const cross = document.getElementById("mCross");
+    cross.setAttribute("x1", sx(xs[idx])); cross.setAttribute("x2", sx(xs[idx])); cross.setAttribute("opacity", "0.7");
+    tip.classList.remove("hidden");
+    tip.innerHTML = `x=${xs[idx].toFixed(1)}mm | Centerline Mach = ${ms[idx].toFixed(3)} ${xs[idx] > DATA.cfd.x_exit_mm ? "(Plume)" : "(Nozzle)"}`;
+  });
+  svg.addEventListener("mouseleave", () => { document.getElementById("mCross").setAttribute("opacity", "0"); tip.classList.add("hidden"); });
+}
+
+// --- V&V Table & Diff ---
+const domains = ["ALL", ...new Set(DATA.vv.map(v => v.domain))];
+let activeDomain = "ALL";
+function renderVV() {
+  const fEl = document.getElementById("domainFilters");
+  fEl.innerHTML = domains.map(d => `<button class="pill ${d===activeDomain?'active':''} px-2 py-0.5 rounded text-xs" data-d="${d}">${d}</button>`).join("");
+  fEl.querySelectorAll("button").forEach(b => b.onclick = () => { activeDomain = b.dataset.d; renderVV(); });
+  const rows = activeDomain === "ALL" ? DATA.vv : DATA.vv.filter(v => v.domain === activeDomain);
+  document.getElementById("vvBody").innerHTML = rows.map(r => `
+    <tr class="border-b hover:bg-slate-800/40" style="border-color:var(--border)">
+      <td class="py-1.5 px-2 font-mono font-semibold text-sky-400">${r.id}</td>
+      <td class="py-1.5 px-2">${r.title}</td>
+      <td class="py-1.5 px-2 font-mono text-[11px]" style="color:var(--muted-foreground)">${r.domain}</td>
+      <td class="py-1.5 px-2 uppercase font-mono text-[11px]">${r.owner}</td>
+      <td class="py-1.5 px-2 text-right font-mono">${r.val} ${r.units}</td>
+      <td class="py-1.5 px-2 font-mono text-[11px]" style="color:var(--muted-foreground)">${r.req}</td>
+      <td class="py-1.5 px-2 text-right font-mono text-emerald-400">+${r.margin}%</td>
+      <td class="py-1.5 px-2 text-center"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-semibold">${r.status}</span></td>
+    </tr>
+  `).join("");
+}
+
+const labels = {
+  pc_mpa: "燃烧室室压 Pc [MPa]", of_ratio: "氧燃比 O/F", chamber_inner_diameter_mm: "燃烧室内径 Dc [mm]",
+  chamber_cyl_length_mm: "燃烧室圆筒长 Lc [mm]", throat_diameter_mm: "喉部直径 Dt [mm]", expansion_ratio: "喷管面积比 ε",
+  channel_count: "再生冷却通道数 Nch", hot_wall_thickness_mm: "CuCrZr 热壁厚 [mm]", channel_height_mm: "冷却槽高 [mm]",
+  rib_width_throat_mm: "喉部肋宽 [mm]", jacket_thickness_mm: "Inconel 718 外套壁厚 [mm]",
+  turbine_pressure_ratio: "膨胀涡轮压比 πt", turbine_efficiency: "膨胀涡轮效率 ηt"
+};
+document.getElementById("diffBody").innerHTML = Object.keys(labels).map(k => {
+  const v1 = DATA.params_v1[k], v2 = DATA.params_v2[k], d = +(v2 - v1).toFixed(3);
+  return `<tr class="border-b" style="border-color:var(--border)">
+    <td class="py-1.5 px-2">${labels[k]}</td>
+    <td class="py-1.5 px-2 text-right font-mono" style="color:var(--muted-foreground)">${v1}</td>
+    <td class="py-1.5 px-2 text-right font-mono font-semibold text-sky-400">${v2}</td>
+    <td class="py-1.5 px-2 text-right font-mono ${d>=0?'text-emerald-400':'text-amber-400'}">${d>0?'+':''}${d}</td>
+  </tr>`;
+}).join("");
+
+drawThermalChart();
+drawMachChart();
+renderVV();
+window.addEventListener("resize", resizeCanvas);
+window.addEventListener("themechange", render3D);
+resizeCanvas();
+</script>
+</body>
+</html>

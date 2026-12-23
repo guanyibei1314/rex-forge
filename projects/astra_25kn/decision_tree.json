@@ -1,0 +1,991 @@
+{
+  "nodes": [
+    {
+      "id": 1,
+      "parent_id": null,
+      "gate_stage": "CONCEPT",
+      "cad_hash": "a71135a50a2fcefc",
+      "summary": "V1 Baseline naive Closed Expander Cycle model seeded for multi-agent simulation",
+      "created_at": "2026-12-23T02:51:42.915057+00:00",
+      "params": {
+        "pc_mpa": 6.8,
+        "of_ratio": 3.85,
+        "target_thrust_n": 25000.0,
+        "ambient_pressure_pa": 101325.0,
+        "chamber_inner_diameter_mm": 122.0,
+        "chamber_cyl_length_mm": 165.0,
+        "throat_diameter_mm": 54.0,
+        "expansion_ratio": 19.0,
+        "bell_length_fraction": 0.8,
+        "convergent_half_angle_deg": 35.0,
+        "rao_theta_n_deg": 28.0,
+        "rao_theta_e_deg": 8.0,
+        "channel_count": 48,
+        "hot_wall_thickness_mm": 2.4,
+        "channel_height_mm": 1.8,
+        "rib_width_throat_mm": 1.4,
+        "jacket_thickness_mm": 2.5,
+        "coolant_inlet_temp_k": 115.0,
+        "turbine_pressure_ratio": 1.25,
+        "turbine_efficiency": 0.74,
+        "fuel_pump_efficiency": 0.68,
+        "ox_pump_efficiency": 0.7,
+        "injector_dp_fraction": 0.18,
+        "pump_inlet_pressure_mpa": 0.35,
+        "injector_element_count": 37,
+        "injector_plate_thickness_mm": 22.0
+      },
+      "param_diff": {},
+      "counts": {
+        "PASS": 19,
+        "FAIL": 9,
+        "STALE": 0,
+        "NOT_RUN": 0,
+        "ERROR": 0
+      },
+      "pass_pct": 67.9,
+      "all_passed": false,
+      "newly_passed": [
+        "AV-03",
+        "AV-05",
+        "AV-08",
+        "AV-09",
+        "AV-11",
+        "AV-12",
+        "AV-13",
+        "AV-14",
+        "AV-15",
+        "AV-16",
+        "AV-17",
+        "AV-18",
+        "AV-19",
+        "AV-20",
+        "AV-21",
+        "AV-22",
+        "AV-23",
+        "AV-24",
+        "AV-28"
+      ],
+      "regressed": [],
+      "still_failing": [
+        "AV-01",
+        "AV-02",
+        "AV-04",
+        "AV-06",
+        "AV-07",
+        "AV-10",
+        "AV-25",
+        "AV-26",
+        "AV-27"
+      ],
+      "kpis": {
+        "thrust_cfd_n": null,
+        "mach_diamonds": null,
+        "min_fos": null,
+        "throat_temp_k": null,
+        "bom_cost_usd": null
+      },
+      "events": [
+        {
+          "id": 1,
+          "iteration_id": 1,
+          "agent_role": "system",
+          "event_type": "INIT",
+          "summary": "V1 Baseline naive Closed Expander Cycle model seeded for multi-agent simulation",
+          "details": {
+            "baseline": "/home/antigravity/rex-forge/projects/astra_25kn/baseline_params.json",
+            "cad_hash": "4bc8b1a163372cca"
+          },
+          "created_at": "2026-12-23T02:51:42.927347+00:00"
+        },
+        {
+          "id": 2,
+          "iteration_id": 1,
+          "agent_role": "andie",
+          "event_type": "CYCLE_1D",
+          "summary": "Closed expander 1D cycle: F=23665.7 N, Isp=282.96 s, PM=0.676, Twg=1215.0 K",
+          "details": {
+            "performance_1d": {
+              "thrust_1d_n": 23665.7,
+              "isp_1d_s": 282.96,
+              "cf_delivered": 1.5196,
+              "exit_mach": 3.54,
+              "pe_pa": 42964.5,
+              "pe_pa_ratio": 0.424,
+              "l_star_m": 1.016,
+              "contraction_ratio": 5.1,
+              "exit_diameter_mm": 235.38,
+              "nozzle_total_length_mm": 501.92
+            },
+            "expander_power_balance": {
+              "total_heat_pickup_mw": 2.313,
+              "coolant_inlet_temp_k": 115.0,
+              "turbine_inlet_temp_k": 479.9,
+              "turbine_outlet_temp_k": 462.9,
+              "turbine_inlet_pressure_mpa": 10.03,
+              "fuel_pump_discharge_mpa": 10.733,
+              "ox_pump_discharge_mpa": 8.568,
+              "turbine_power_kw": 90.15,
+              "fuel_pump_power_kw": 63.62,
+              "ox_pump_power_kw": 69.66,
+              "total_pump_power_kw": 133.28,
+              "power_balance_margin": 0.676
+            },
+            "regen_cooling": {
+              "channel_count": 48,
+              "throat_channel_width_mm": 2.566,
+              "throat_coolant_vel_m_s": 65.04,
+              "dp_regen_mpa": 0.353,
+              "peak_hot_wall_temp_k": 1215.0,
+              "peak_cool_wall_temp_k": 927.7,
+              "peak_heat_flux_mw_m2": 42.1,
+              "peak_hg_w_m2k": 19904.2,
+              "throat_hc_w_m2k": 67163.1
+            },
+            "vv": {
+              "AV-01": {
+                "value": 23665.7,
+                "status": "FAIL",
+                "margin_pct": -1.39
+              },
+              "AV-02": {
+                "value": 282.96,
+                "status": "FAIL",
+                "margin_pct": -2.43
+              },
+              "AV-03": {
+                "value": 6.8,
+                "status": "PASS",
+                "margin_pct": 20.0
+              },
+              "AV-04": {
+                "value": 3.85,
+                "status": "FAIL",
+                "margin_pct": -4.05
+              },
+              "AV-05": {
+                "value": 1.016,
+                "status": "PASS",
+                "margin_pct": 6.95
+              },
+              "AV-06": {
+                "value": 0.424,
+                "status": "FAIL",
+                "margin_pct": -22.91
+              },
+              "AV-07": {
+                "value": 0.676,
+                "status": "FAIL",
+                "margin_pct": -38.55
+              },
+              "AV-08": {
+                "value": 10.733,
+                "status": "PASS",
+                "margin_pct": 51.21
+              },
+              "AV-09": {
+                "value": 479.9,
+                "status": "PASS",
+                "margin_pct": 33.35
+              },
+              "AV-10": {
+                "value": 1215.0,
+                "status": "FAIL",
+                "margin_pct": -42.94
+              },
+              "AV-11": {
+                "value": 0.353,
+                "status": "PASS",
+                "margin_pct": 76.5
+              },
+              "AV-12": {
+                "value": 65.04,
+                "status": "PASS",
+                "margin_pct": 31.54
+              },
+              "AV-13": {
+                "value": 2.566,
+                "status": "PASS",
+                "margin_pct": 48.68
+              }
+            }
+          },
+          "created_at": "2026-12-23T02:52:16.406428+00:00"
+        },
+        {
+          "id": 3,
+          "iteration_id": 1,
+          "agent_role": "andie",
+          "event_type": "SIZING_ANALYSIS",
+          "summary": "Iter 1 cycle analysis: 7/13 PASS, 6 FAIL (AV-01 F=23666 N, AV-02 Isp=282.96 s, AV-04 O/F=3.85, AV-06 Pe/Pa=0.424, AV-07 PowerMargin=0.676 [90.2/133.3 kW], AV-10 Twg=1215.0 K). Recommend converging cycle to Pc=5.2 MPa, O/F=3.25, Dt=63.4 mm, eps=9.5, Dc=136 mm, Lcyl=250 mm, Nch=96, tw=1.0 mm, hch=1.45 mm, wrib=1.0 mm, pi_t=1.55, eta_t=0.76, jacket=4.5 mm (predicts F=24984 N, Isp=293.5 s, Pe/Pa=0.764, PM=1.70, Twg=800.4 K, dP=1.38 MPa).",
+          "details": {},
+          "created_at": "2026-12-23T02:54:44.771369+00:00"
+        },
+        {
+          "id": 4,
+          "iteration_id": 1,
+          "agent_role": "dave",
+          "event_type": "CAD_BUILD",
+          "summary": "8-part virtual 3D CAD built & rendered: valid=True, interf=0.0 mm3, mass=23.83 kg, hash=a71135a50a2fcefc",
+          "details": {
+            "cad_hash": "a71135a50a2fcefc",
+            "renders": {
+              "isometric": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/renders/render_isometric.png",
+              "exploded": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/renders/render_exploded.png",
+              "cutaway": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/renders/render_cutaway.png",
+              "powerhead_closeup": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/renders/render_powerhead_closeup.png"
+            },
+            "vv": {
+              "AV-14": {
+                "value": true,
+                "status": "PASS",
+                "margin_pct": 100.0
+              },
+              "AV-15": {
+                "value": 0.0,
+                "status": "PASS",
+                "margin_pct": 0.0
+              },
+              "AV-16": {
+                "value": 23.83,
+                "status": "PASS",
+                "margin_pct": 61.56
+              },
+              "AV-17": {
+                "value": true,
+                "status": "PASS",
+                "margin_pct": 100.0
+              }
+            }
+          },
+          "created_at": "2026-12-23T02:56:01.713494+00:00"
+        },
+        {
+          "id": 5,
+          "iteration_id": 1,
+          "agent_role": "forge",
+          "event_type": "ARCH_AUDIT",
+          "summary": "Channel & architecture audit: 6/7 passed",
+          "details": {
+            "checks": [
+              {
+                "code": "AST-01",
+                "name": "CuCrZr Hot Wall Thickness (>= 0.8 mm)",
+                "passed": true,
+                "value": "2.40 mm"
+              },
+              {
+                "code": "AST-02",
+                "name": "Throat Channel Width (>= 0.70 mm)",
+                "passed": true,
+                "value": "2.57 mm"
+              },
+              {
+                "code": "AST-03",
+                "name": "Throat Channel Aspect Ratio (<= 5.0)",
+                "passed": true,
+                "value": "0.70"
+              },
+              {
+                "code": "AST-04",
+                "name": "Throat Rib Width (>= 0.80 mm)",
+                "passed": true,
+                "value": "1.40 mm"
+              },
+              {
+                "code": "AST-05",
+                "name": "Inconel 718 Jacket Wall (>= 3.0 mm)",
+                "passed": false,
+                "value": "2.50 mm"
+              },
+              {
+                "code": "AST-06",
+                "name": "Supercritical Margin (P_turb_in > 4.6 MPa CH4 Pc)",
+                "passed": true,
+                "value": "10.03 MPa"
+              },
+              {
+                "code": "AST-07",
+                "name": "Rao 80% Bell Angle Progression (theta_n > theta_e)",
+                "passed": true,
+                "value": "28.0\u00b0 -> 8.0\u00b0"
+              }
+            ],
+            "vv": {
+              "AV-27": {
+                "value": false,
+                "status": "FAIL",
+                "margin_pct": -100.0
+              }
+            }
+          },
+          "created_at": "2026-12-23T02:57:01.405734+00:00"
+        },
+        {
+          "id": 6,
+          "iteration_id": 1,
+          "agent_role": "forge",
+          "event_type": "VISUAL_INSPECTION",
+          "summary": "AV-28 visual inspection: PASS \u2014 All 4 studio renders inspected (cad_hash a71135a50a2fcefc). Coaxial alignment across Rao 80% bell extension, CuCrZr regen liner, Inconel 718 structural jacket, regen manifolds, conical injector dome, and gimbal mount is clean with zero clipping or interpenetration. Cutaway and powerhead closeup confirm smooth throat/chamber contour and continuous annular coolant passage; outer Inconel jacket wall appears thin consistent with AST-05 audit failure (2.50 mm < 3.0 mm). Dual side-mounted CH4/LOX turbopumps and ducting are cleanly positioned without interference in isometric view. Minor presentation note: far-left bell extension is slightly cropped at the frame edge in render_exploded.png, not an assembly defect.",
+          "details": {
+            "passed": true
+          },
+          "created_at": "2026-12-23T02:57:28.838886+00:00"
+        },
+        {
+          "id": 7,
+          "iteration_id": 1,
+          "agent_role": "vera",
+          "event_type": "CFD_NOZZLE",
+          "summary": "OpenFOAM Rao bell CFD: F=24731.3 N, Me=3.487, mass_err=4.8%, diamonds=3",
+          "details": {
+            "vv": {
+              "AV-18": {
+                "value": 4.8,
+                "status": "PASS",
+                "margin_pct": 20.0
+              },
+              "AV-19": {
+                "value": 24731.3,
+                "status": "PASS",
+                "margin_pct": 3.05
+              },
+              "AV-20": {
+                "value": 3.487,
+                "status": "PASS",
+                "margin_pct": 22.51
+              },
+              "AV-21": {
+                "value": 0.6553,
+                "status": "PASS",
+                "margin_pct": 36.52
+              },
+              "AV-22": {
+                "value": 3.0,
+                "status": "PASS",
+                "margin_pct": 50.0
+              }
+            },
+            "png": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_001/cfd_nozzle/mach_diamonds_rao.png"
+          },
+          "created_at": "2026-12-23T03:00:48.897812+00:00"
+        },
+        {
+          "id": 8,
+          "iteration_id": 1,
+          "agent_role": "vera",
+          "event_type": "VERIFICATION_REPORT",
+          "summary": "Iter 1 (cad_hash=a71135a50a2fcefc) Vera CFD+FEA Verification: CFD (OpenFOAM rhoPimpleFoam, 5200 cells) ALL 5 PASS: AV-18=4.8% (PASS, +20.0%), AV-19=24731.3 N (PASS, +3.05%), AV-20=3.487 (PASS, +22.51%), AV-21=0.6553 (PASS, +36.52%), AV-22=3 cells (PASS, +50.0%); visual inspection of mach_diamonds_rao.png confirms clean choked throat, attached Rao 80% bell flow, and 3 crisp shock cells with over-expanded plume contraction. FEA (Gmsh+CalculiX 2.21, 1214 nodes/1984 elems) solved cleanly but cli.py:224 KeyError('thermal_png') blocked ledger recording of AV-23..AV-26 (currently NOT_RUN in DB). From fea_summary.json & visual inspection of astra_fea_thermal_steady.png/astra_fea_stress_meop.png: AV-23=2.94 FoS (PASS, +47.0%), AV-24=19.94 FoS (PASS, +20.2% to upper / +1229% to lower), AV-25=1218.5 K (FAIL, +368.5 K / -43.35% over 850 K limit), AV-26=911.0 K (FAIL, +261.0 K / -40.15% over 650 K limit). Root cause of AV-25/AV-26 thermal failure: 2.4 mm hot wall conduction penalty (~316 K at 42.1 MW/m2), stoichiometric-leaning O/F=3.85 (Tc=3343 K, low fuel coolant flow), and under-performing 48 wide cooling channels (hc=67.2 kW/m2K).",
+          "details": {},
+          "created_at": "2026-12-23T03:01:28.574111+00:00"
+        },
+        {
+          "id": 9,
+          "iteration_id": 1,
+          "agent_role": "vera",
+          "event_type": "FEA_THERMO_STRUCT",
+          "summary": "CalculiX steady thermal & MEOP FEA: FoS_jac=2.94, Twg_peak=1218.5 K, Tjac_peak=911.0 K",
+          "details": {
+            "vv": {
+              "AV-23": {
+                "value": 2.94,
+                "status": "PASS",
+                "margin_pct": 47.0
+              },
+              "AV-24": {
+                "value": 19.94,
+                "status": "PASS",
+                "margin_pct": 20.24
+              },
+              "AV-25": {
+                "value": 1218.5,
+                "status": "FAIL",
+                "margin_pct": -43.35
+              },
+              "AV-26": {
+                "value": 911.0,
+                "status": "FAIL",
+                "margin_pct": -40.15
+              }
+            }
+          },
+          "created_at": "2026-12-23T03:02:38.571182+00:00"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "parent_id": 1,
+      "gate_stage": "CDR",
+      "cad_hash": "3a2b918118024880",
+      "summary": "Chief Engineer Iter 2 convergence: Pc=5.5 MPa, O/F=3.08, dt=61.1 mm, eps=9.6, Dc=160 mm/Lc=136 mm (high contraction ratio drops barrel Bartz hg and coolant-side wall temp Twc to 622 K for AV-26<=650 K margin), 108 CuCrZr channels (tw=0.95 mm, h=1.15 mm, rib=0.90 mm), In718 jacket=4.5 mm (fixes AST-05), PR_turb=1.72/eta=0.76 (power margin 1.43). Targets 28/28 PASS across 1D, CAD, OpenFOAM, CalculiX, and DFM.",
+      "created_at": "2026-12-23T03:13:05.255094+00:00",
+      "params": {
+        "pc_mpa": 5.5,
+        "of_ratio": 3.08,
+        "target_thrust_n": 25000.0,
+        "ambient_pressure_pa": 101325.0,
+        "chamber_inner_diameter_mm": 160.0,
+        "chamber_cyl_length_mm": 136.0,
+        "throat_diameter_mm": 61.1,
+        "expansion_ratio": 9.6,
+        "bell_length_fraction": 0.8,
+        "convergent_half_angle_deg": 35.0,
+        "rao_theta_n_deg": 28.0,
+        "rao_theta_e_deg": 8.0,
+        "channel_count": 108,
+        "hot_wall_thickness_mm": 0.95,
+        "channel_height_mm": 1.15,
+        "rib_width_throat_mm": 0.9,
+        "jacket_thickness_mm": 4.5,
+        "coolant_inlet_temp_k": 115.0,
+        "turbine_pressure_ratio": 1.72,
+        "turbine_efficiency": 0.76,
+        "fuel_pump_efficiency": 0.68,
+        "ox_pump_efficiency": 0.7,
+        "injector_dp_fraction": 0.18,
+        "pump_inlet_pressure_mpa": 0.35,
+        "injector_element_count": 37,
+        "injector_plate_thickness_mm": 22.0
+      },
+      "param_diff": {
+        "chamber_cyl_length_mm": {
+          "old": 165.0,
+          "new": 136.0,
+          "delta": -29.0
+        },
+        "chamber_inner_diameter_mm": {
+          "old": 122.0,
+          "new": 160.0,
+          "delta": 38.0
+        },
+        "channel_count": {
+          "old": 48,
+          "new": 108,
+          "delta": 60
+        },
+        "channel_height_mm": {
+          "old": 1.8,
+          "new": 1.15,
+          "delta": -0.65
+        },
+        "expansion_ratio": {
+          "old": 19.0,
+          "new": 9.6,
+          "delta": -9.4
+        },
+        "hot_wall_thickness_mm": {
+          "old": 2.4,
+          "new": 0.95,
+          "delta": -1.45
+        },
+        "jacket_thickness_mm": {
+          "old": 2.5,
+          "new": 4.5,
+          "delta": 2.0
+        },
+        "of_ratio": {
+          "old": 3.85,
+          "new": 3.08,
+          "delta": -0.77
+        },
+        "pc_mpa": {
+          "old": 6.8,
+          "new": 5.5,
+          "delta": -1.3
+        },
+        "rib_width_throat_mm": {
+          "old": 1.4,
+          "new": 0.9,
+          "delta": -0.5
+        },
+        "throat_diameter_mm": {
+          "old": 54.0,
+          "new": 61.1,
+          "delta": 7.1
+        },
+        "turbine_efficiency": {
+          "old": 0.74,
+          "new": 0.76,
+          "delta": 0.02
+        },
+        "turbine_pressure_ratio": {
+          "old": 1.25,
+          "new": 1.72,
+          "delta": 0.47
+        }
+      },
+      "counts": {
+        "PASS": 28,
+        "FAIL": 0,
+        "STALE": 0,
+        "NOT_RUN": 0,
+        "ERROR": 0
+      },
+      "pass_pct": 100.0,
+      "all_passed": true,
+      "newly_passed": [
+        "AV-01",
+        "AV-02",
+        "AV-04",
+        "AV-06",
+        "AV-07",
+        "AV-10",
+        "AV-25",
+        "AV-26",
+        "AV-27"
+      ],
+      "regressed": [],
+      "still_failing": [],
+      "kpis": {
+        "thrust_cfd_n": null,
+        "mach_diamonds": null,
+        "min_fos": null,
+        "throat_temp_k": null,
+        "bom_cost_usd": null
+      },
+      "events": [
+        {
+          "id": 10,
+          "iteration_id": 2,
+          "agent_role": "clara",
+          "event_type": "DESIGN_REVISION",
+          "summary": "Chief Engineer Iter 2 convergence: Pc=5.5 MPa, O/F=3.08, dt=61.1 mm, eps=9.6, Dc=160 mm/Lc=136 mm (high contraction ratio drops barrel Bartz hg and coolant-side wall temp Twc to 622 K for AV-26<=650 K margin), 108 CuCrZr channels (tw=0.95 mm, h=1.15 mm, rib=0.90 mm), In718 jacket=4.5 mm (fixes AST-05), PR_turb=1.72/eta=0.76 (power margin 1.43). Targets 28/28 PASS across 1D, CAD, OpenFOAM, CalculiX, and DFM.",
+          "details": {
+            "param_diff": {
+              "chamber_cyl_length_mm": {
+                "old": 165.0,
+                "new": 136.0,
+                "delta": -29.0
+              },
+              "chamber_inner_diameter_mm": {
+                "old": 122.0,
+                "new": 160.0,
+                "delta": 38.0
+              },
+              "channel_count": {
+                "old": 48,
+                "new": 108,
+                "delta": 60
+              },
+              "channel_height_mm": {
+                "old": 1.8,
+                "new": 1.15,
+                "delta": -0.65
+              },
+              "expansion_ratio": {
+                "old": 19.0,
+                "new": 9.6,
+                "delta": -9.4
+              },
+              "hot_wall_thickness_mm": {
+                "old": 2.4,
+                "new": 0.95,
+                "delta": -1.45
+              },
+              "jacket_thickness_mm": {
+                "old": 2.5,
+                "new": 4.5,
+                "delta": 2.0
+              },
+              "of_ratio": {
+                "old": 3.85,
+                "new": 3.08,
+                "delta": -0.77
+              },
+              "pc_mpa": {
+                "old": 6.8,
+                "new": 5.5,
+                "delta": -1.3
+              },
+              "rib_width_throat_mm": {
+                "old": 1.4,
+                "new": 0.9,
+                "delta": -0.5
+              },
+              "throat_diameter_mm": {
+                "old": 54.0,
+                "new": 61.1,
+                "delta": 7.1
+              },
+              "turbine_efficiency": {
+                "old": 0.74,
+                "new": 0.76,
+                "delta": 0.02
+              },
+              "turbine_pressure_ratio": {
+                "old": 1.25,
+                "new": 1.72,
+                "delta": 0.47
+              }
+            },
+            "cad_hash": "7856352ebf5dc116"
+          },
+          "created_at": "2026-12-23T03:13:05.292226+00:00"
+        },
+        {
+          "id": 11,
+          "iteration_id": 2,
+          "agent_role": "andie",
+          "event_type": "CYCLE_1D",
+          "summary": "Closed expander 1D cycle: F=24602.5 N, Isp=295.91 s, PM=1.43, Twg=649.4 K",
+          "details": {
+            "performance_1d": {
+              "thrust_1d_n": 24602.5,
+              "isp_1d_s": 295.91,
+              "cf_delivered": 1.5256,
+              "exit_mach": 3.17,
+              "pe_pa": 78704.4,
+              "pe_pa_ratio": 0.7768,
+              "l_star_m": 1.242,
+              "contraction_ratio": 6.86,
+              "exit_diameter_mm": 189.32,
+              "nozzle_total_length_mm": 419.48
+            },
+            "expander_power_balance": {
+              "total_heat_pickup_mw": 2.262,
+              "coolant_inlet_temp_k": 115.0,
+              "turbine_inlet_temp_k": 405.1,
+              "turbine_outlet_temp_k": 370.6,
+              "turbine_inlet_pressure_mpa": 11.163,
+              "fuel_pump_discharge_mpa": 13.392,
+              "ox_pump_discharge_mpa": 6.93,
+              "turbine_power_kw": 210.51,
+              "fuel_pump_power_kw": 94.44,
+              "ox_pump_power_kw": 52.73,
+              "total_pump_power_kw": 147.17,
+              "power_balance_margin": 1.43
+            },
+            "regen_cooling": {
+              "channel_count": 108,
+              "throat_channel_width_mm": 0.966,
+              "throat_coolant_vel_m_s": 85.41,
+              "dp_regen_mpa": 1.879,
+              "peak_hot_wall_temp_k": 649.4,
+              "peak_cool_wall_temp_k": 622.4,
+              "peak_heat_flux_mw_m2": 45.31,
+              "peak_hg_w_m2k": 17628.7,
+              "throat_hc_w_m2k": 162147.4
+            },
+            "vv": {
+              "AV-01": {
+                "value": 24602.5,
+                "status": "PASS",
+                "margin_pct": 2.51
+              },
+              "AV-02": {
+                "value": 295.91,
+                "status": "PASS",
+                "margin_pct": 2.04
+              },
+              "AV-03": {
+                "value": 5.5,
+                "status": "PASS",
+                "margin_pct": 35.29
+              },
+              "AV-04": {
+                "value": 3.08,
+                "status": "PASS",
+                "margin_pct": 2.67
+              },
+              "AV-05": {
+                "value": 1.242,
+                "status": "PASS",
+                "margin_pct": 30.74
+              },
+              "AV-06": {
+                "value": 0.7768,
+                "status": "PASS",
+                "margin_pct": 37.86
+              },
+              "AV-07": {
+                "value": 1.43,
+                "status": "PASS",
+                "margin_pct": 30.0
+              },
+              "AV-08": {
+                "value": 13.392,
+                "status": "PASS",
+                "margin_pct": 39.13
+              },
+              "AV-09": {
+                "value": 405.1,
+                "status": "PASS",
+                "margin_pct": 43.74
+              },
+              "AV-10": {
+                "value": 649.4,
+                "status": "PASS",
+                "margin_pct": 23.6
+              },
+              "AV-11": {
+                "value": 1.879,
+                "status": "PASS",
+                "margin_pct": 46.31
+              },
+              "AV-12": {
+                "value": 85.41,
+                "status": "PASS",
+                "margin_pct": 10.09
+              },
+              "AV-13": {
+                "value": 0.966,
+                "status": "PASS",
+                "margin_pct": 38.0
+              }
+            }
+          },
+          "created_at": "2026-12-23T03:13:54.051643+00:00"
+        },
+        {
+          "id": 12,
+          "iteration_id": 2,
+          "agent_role": "andie",
+          "event_type": "SIZING_ANALYSIS",
+          "summary": "Iter 2 0D/1D closed expander cycle, Rao 80% bell & regen cooling complete: 13/13 PASS (AV-01..AV-13). F=24602.5 N (AV-01, +2.51%), Isp=295.91 s (AV-02, +2.04%), Pc=5.5 MPa, O/F=3.08, L*=1.242 m, Pe/Pa=0.7768, Power Margin=1.43 (210.51 kW turb / 147.17 kW pumps), P_fp=13.392 MPa, T_ti=405.1 K, Tw_hot=649.4 K, dP_regen=1.879 MPa, v_throat=85.41 m/s, w_throat=0.966 mm. Watch items: AV-01/AV-19 thrust proximity to 24 kN floor if CFD losses exceed ~2.5%; AV-12 throat coolant velocity margin (10.09% below 95 m/s); AV-24/AV-26 downstream FEA given 0.95 mm hot wall under ~9-10 MPa coolant-to-throat dP and 622.4 K cool-wall peak.",
+          "details": {},
+          "created_at": "2026-12-23T03:15:06.647986+00:00"
+        },
+        {
+          "id": 13,
+          "iteration_id": 2,
+          "agent_role": "dave",
+          "event_type": "CAD_BUILD",
+          "summary": "8-part virtual 3D CAD built & rendered: valid=True, interf=0.0 mm3, mass=25.94 kg, hash=3a2b918118024880",
+          "details": {
+            "cad_hash": "3a2b918118024880",
+            "renders": {
+              "isometric": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_002/renders/render_isometric.png",
+              "exploded": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_002/renders/render_exploded.png",
+              "cutaway": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_002/renders/render_cutaway.png",
+              "powerhead_closeup": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_002/renders/render_powerhead_closeup.png"
+            },
+            "vv": {
+              "AV-14": {
+                "value": true,
+                "status": "PASS",
+                "margin_pct": 100.0
+              },
+              "AV-15": {
+                "value": 0.0,
+                "status": "PASS",
+                "margin_pct": 0.0
+              },
+              "AV-16": {
+                "value": 25.94,
+                "status": "PASS",
+                "margin_pct": 58.16
+              },
+              "AV-17": {
+                "value": true,
+                "status": "PASS",
+                "margin_pct": 100.0
+              }
+            }
+          },
+          "created_at": "2026-12-23T03:16:10.249081+00:00"
+        },
+        {
+          "id": 14,
+          "iteration_id": 2,
+          "agent_role": "forge",
+          "event_type": "ARCH_AUDIT",
+          "summary": "Channel & architecture audit: 7/7 passed",
+          "details": {
+            "checks": [
+              {
+                "code": "AST-01",
+                "name": "CuCrZr Hot Wall Thickness (>= 0.8 mm)",
+                "passed": true,
+                "value": "0.95 mm"
+              },
+              {
+                "code": "AST-02",
+                "name": "Throat Channel Width (>= 0.70 mm)",
+                "passed": true,
+                "value": "0.97 mm"
+              },
+              {
+                "code": "AST-03",
+                "name": "Throat Channel Aspect Ratio (<= 5.0)",
+                "passed": true,
+                "value": "1.19"
+              },
+              {
+                "code": "AST-04",
+                "name": "Throat Rib Width (>= 0.80 mm)",
+                "passed": true,
+                "value": "0.90 mm"
+              },
+              {
+                "code": "AST-05",
+                "name": "Inconel 718 Jacket Wall (>= 3.0 mm)",
+                "passed": true,
+                "value": "4.50 mm"
+              },
+              {
+                "code": "AST-06",
+                "name": "Supercritical Margin (P_turb_in > 4.6 MPa CH4 Pc)",
+                "passed": true,
+                "value": "11.16 MPa"
+              },
+              {
+                "code": "AST-07",
+                "name": "Rao 80% Bell Angle Progression (theta_n > theta_e)",
+                "passed": true,
+                "value": "28.0\u00b0 -> 8.0\u00b0"
+              }
+            ],
+            "vv": {
+              "AV-27": {
+                "value": true,
+                "status": "PASS",
+                "margin_pct": 100.0
+              }
+            }
+          },
+          "created_at": "2026-12-23T03:17:07.592983+00:00"
+        },
+        {
+          "id": 15,
+          "iteration_id": 2,
+          "agent_role": "vera",
+          "event_type": "FEA_THERMO_STRUCT",
+          "summary": "CalculiX steady thermal & MEOP FEA: FoS_jac=3.37, Twg_peak=642.1 K, Tjac_peak=534.8 K",
+          "details": {
+            "vv": {
+              "AV-23": {
+                "value": 3.37,
+                "status": "PASS",
+                "margin_pct": 68.5
+              },
+              "AV-24": {
+                "value": 19.18,
+                "status": "PASS",
+                "margin_pct": 23.28
+              },
+              "AV-25": {
+                "value": 642.1,
+                "status": "PASS",
+                "margin_pct": 24.46
+              },
+              "AV-26": {
+                "value": 534.8,
+                "status": "PASS",
+                "margin_pct": 17.72
+              }
+            }
+          },
+          "created_at": "2026-12-23T03:17:12.486714+00:00"
+        },
+        {
+          "id": 16,
+          "iteration_id": 2,
+          "agent_role": "forge",
+          "event_type": "VISUAL_INSPECTION",
+          "summary": "AV-28 visual inspection: PASS \u2014 Inspected all 4 Iteration 2 studio renders (isometric, exploded, axial cutaway, powerhead close-up) for cad_hash 3a2b918118024880. Verified clean 8-subassembly layout with concentric CuCrZr regen liner inside Inconel 718 structural jacket, uniform coolant annulus gap through converging/throat/diverging sections, properly aligned regen inlet/outlet manifold collars, smooth Rao 80% bell transition to stiffened radiative nozzle extension, flush conical powerhead/injector dome seating, rear gimbal mount, and flanking CH4/LOX turbopump assemblies with transfer ducting. No mesh clipping, overlap, or proportion defects observed.",
+          "details": {
+            "passed": true
+          },
+          "created_at": "2026-12-23T03:17:30.814220+00:00"
+        },
+        {
+          "id": 17,
+          "iteration_id": 2,
+          "agent_role": "vera",
+          "event_type": "CFD_NOZZLE",
+          "summary": "OpenFOAM Rao bell CFD: F=25311.6 N, Me=3.149, mass_err=1.35%, diamonds=5",
+          "details": {
+            "vv": {
+              "AV-18": {
+                "value": 1.35,
+                "status": "PASS",
+                "margin_pct": 77.5
+              },
+              "AV-19": {
+                "value": 25311.6,
+                "status": "PASS",
+                "margin_pct": 2.65
+              },
+              "AV-20": {
+                "value": 3.149,
+                "status": "PASS",
+                "margin_pct": 21.12
+              },
+              "AV-21": {
+                "value": 1.2524,
+                "status": "PASS",
+                "margin_pct": 30.42
+              },
+              "AV-22": {
+                "value": 5.0,
+                "status": "PASS",
+                "margin_pct": 58.33
+              }
+            },
+            "png": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_002/cfd_nozzle/mach_diamonds_rao.png"
+          },
+          "created_at": "2026-12-23T03:20:45.376882+00:00"
+        },
+        {
+          "id": 18,
+          "iteration_id": 2,
+          "agent_role": "vera",
+          "event_type": "VERIFICATION_REPORT",
+          "summary": "Iter 2 (cad_hash=3a2b918118024880) independent CFD & FEA complete: 9/9 Vera checks PASS (AV-18=1.35%, AV-19=25311.6N, AV-20=3.149, AV-21=1.2524, AV-22=5.0, AV-23=3.37, AV-24=19.18, AV-25=642.1K, AV-26=534.8K; overall 28/28 PASS). Visual sanity checks passed on mach_diamonds_rao.png, astra_fea_thermal_steady.png, and astra_fea_stress_meop.png with zero blowups. Adversarial notes: AV-19 thrust margin is tight (2.65% to 26kN ceiling), ideal-gas CFD mdot (9.55 kg/s) exceeds 1D mdot (8.48 kg/s) by +12.6% despite 1.35% internal conservation error, and stress contour shows ~95 MPa chamber pressure field while AV-23 FoS=3.37 reflects 305.4 MPa combined jacket hoop load at 16.74 MPa coolant MEOP.",
+          "details": {},
+          "created_at": "2026-12-23T03:22:35.485744+00:00"
+        },
+        {
+          "id": 19,
+          "iteration_id": 2,
+          "agent_role": "clara",
+          "event_type": "GATE_TRANSITION",
+          "summary": "Approved gate transition to PDR (cad_hash=3a2b918118024880)",
+          "details": {
+            "target_gate": "PDR",
+            "rationale": "All PDR-level 1D closed expander cycle, regenerative cooling, and 8-part virtual CAD V&V checks (AV-01..15, AV-17) verified PASS on locked cad_hash 3a2b918118024880.",
+            "applicable_tests": 16
+          },
+          "created_at": "2026-12-23T03:23:51.460548+00:00"
+        },
+        {
+          "id": 20,
+          "iteration_id": 2,
+          "agent_role": "clara",
+          "event_type": "GATE_TRANSITION",
+          "summary": "Approved gate transition to CDR (cad_hash=3a2b918118024880)",
+          "details": {
+            "target_gate": "CDR",
+            "rationale": "All 28/28 academic multi-physics V&V checks (1D cycle, 8-part CAD, OpenFOAM Rao bell CFD, CalculiX steady thermal & MEOP structural FEA, architecture audit, visual inspection) verified PASS on locked cad_hash 3a2b918118024880. Virtual simulation baseline frozen at CDR.",
+            "applicable_tests": 28
+          },
+          "created_at": "2026-12-23T03:24:06.118295+00:00"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": 1,
+      "to": 2,
+      "changed_params": [
+        "chamber_cyl_length_mm",
+        "chamber_inner_diameter_mm",
+        "channel_count",
+        "channel_height_mm",
+        "expansion_ratio",
+        "hot_wall_thickness_mm",
+        "jacket_thickness_mm",
+        "of_ratio",
+        "pc_mpa",
+        "rib_width_throat_mm",
+        "throat_diameter_mm",
+        "turbine_efficiency",
+        "turbine_pressure_ratio"
+      ],
+      "newly_passed_count": 9,
+      "regressed_count": 0
+    }
+  ]
+}

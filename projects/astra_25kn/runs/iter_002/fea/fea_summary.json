@@ -1,0 +1,25 @@
+{
+  "solver": "Gmsh 4.12 + CalculiX 2.21 (Steady-State Regen Thermal + MEOP Structural)",
+  "node_count": 1356,
+  "element_count": 2302,
+  "structural": {
+    "meop_chamber_mpa": 6.875,
+    "meop_coolant_mpa": 16.74,
+    "peak_jacket_vm_mpa": 305.4,
+    "jacket_fos": 3.37,
+    "hot_wall_bend_mpa": 14.9,
+    "cucrzr_rib_fos": 19.18,
+    "stress_png": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_002/fea/astra_fea_stress_meop.png"
+  },
+  "thermal_steady": {
+    "peak_hot_wall_k": 642.1,
+    "peak_jacket_k": 534.8,
+    "thermal_png": "/home/antigravity/rex-forge/projects/astra_25kn/runs/iter_002/fea/astra_fea_thermal_steady.png"
+  },
+  "vv_measurements": {
+    "AV-23": 3.37,
+    "AV-24": 19.18,
+    "AV-25": 642.1,
+    "AV-26": 534.8
+  }
+}
